@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "note": "Değerler eğitim amaçlı yaklaşık değerlerdir; gerçek ürün verisi değildir. size birimi: 1U = 10 cm küp.",
+  "categories": {
+    "body": "Gövde",
+    "power": "Enerji sistemleri",
+    "electronics": "Elektronik sistemler",
+    "sensor": "Sensörler",
+    "communication": "Haberleşme",
+    "thermal": "Isı koruma",
+    "propulsion": "İtki",
+    "wing": "Kanatlar",
+    "control": "Kontrol yüzeyleri"
+  },
+  "components": [
+    {
+      "id": "body-cubesat-1u",
+      "name": "CubeSat Gövdesi 1U",
+      "category": "body",
+      "massKg": 0.30,
+      "cost": 150,
+      "size": { "x": 1, "y": 1, "z": 1 },
+      "powerConsumptionW": 0,
+      "unlockedBy": "tech-basic-electronics",
+      "description": "10 cm küp alüminyum iskelet. Tüm parçalar bunun içine yerleşir."
+    },
+    {
+      "id": "obc-basic",
+      "name": "Uçuş Bilgisayarı",
+      "category": "electronics",
+      "massKg": 0.10,
+      "cost": 200,
+      "size": { "x": 1, "y": 0.2, "z": 1 },
+      "powerConsumptionW": 0.5,
+      "unlockedBy": "tech-basic-electronics",
+      "description": "Uydunun beyni. Sensörlerden veri okur ve komutları işler."
+    },
+    {
+      "id": "battery-liion-small",
+      "name": "Li-ion Batarya (10 Wh)",
+      "category": "power",
+      "massKg": 0.15,
+      "cost": 120,
+      "size": { "x": 1, "y": 0.2, "z": 1 },
+      "capacityWh": 10,
+      "powerConsumptionW": 0,
+      "unlockedBy": "tech-basic-electronics",
+      "description": "Gölgede kalınan sürede enerji sağlar."
+    },
+    {
+      "id": "solar-panel-body",
+      "name": "Gövde Güneş Paneli",
+      "category": "power",
+      "massKg": 0.05,
+      "cost": 180,
+      "size": { "x": 1, "y": 0.05, "z": 1 },
+      "powerGenerationW": 2.0,
+      "unlockedBy": "tech-solar-power",
+      "description": "Gövde yüzeyine yapışık panel. Güneşe bakarken elektrik üretir."
+    },
+    {
+      "id": "solar-panel-deployable",
+      "name": "Açılır Güneş Paneli",
+      "category": "power",
+      "massKg": 0.12,
+      "cost": 400,
+      "size": { "x": 3, "y": 0.05, "z": 1 },
+      "powerGenerationW": 6.0,
+      "unlockedBy": "tech-solar-power",
+      "description": "Yörüngede açılan geniş panel. Daha çok enerji, daha çok kütle ve maliyet."
+    },
+    {
+      "id": "sensor-temperature",
+      "name": "Sıcaklık Sensörü",
+      "category": "sensor",
+      "massKg": 0.01,
+      "cost": 40,
+      "size": { "x": 0.2, "y": 0.1, "z": 0.2 },
+      "powerConsumptionW": 0.05,
+      "unlockedBy": "tech-sensors",
+      "description": "İç sıcaklığı ölçer. Isı sorunlarını erken fark etmeyi sağlar."
+    },
+    {
+      "id": "sensor-magnetometer",
+      "name": "Manyetometre",
+      "category": "sensor",
+      "massKg": 0.02,
+      "cost": 90,
+      "size": { "x": 0.3, "y": 0.1, "z": 0.3 },
+      "powerConsumptionW": 0.1,
+      "unlockedBy": "tech-sensors",
+      "description": "Dünya'nın manyetik alanını ölçerek uydunun yönelimini bulmaya yardım eder."
+    },
+    {
+      "id": "radio-uhf",
+      "name": "UHF Telsiz",
+      "category": "communication",
+      "massKg": 0.08,
+      "cost": 250,
+      "size": { "x": 1, "y": 0.2, "z": 1 },
+      "powerConsumptionW": 1.5,
+      "unlockedBy": "tech-communication",
+      "description": "Yer istasyonuyla haberleşme. Yayın sırasında çok enerji harcar."
+    },
+    {
+      "id": "thermal-mli",
+      "name": "Çok Katmanlı Yalıtım",
+      "category": "thermal",
+      "massKg": 0.04,
+      "cost": 100,
+      "size": { "x": 1, "y": 1, "z": 1 },
+      "powerConsumptionW": 0,
+      "unlockedBy": "tech-thermal-protection",
+      "description": "İnce yansıtıcı katmanlar. Güneşte aşırı ısınmayı ve gölgede donmayı azaltır."
+    },
+    {
+      "id": "thruster-cold-gas",
+      "name": "Soğuk Gaz İticisi",
+      "category": "propulsion",
+      "massKg": 0.25,
+      "cost": 500,
+      "size": { "x": 1, "y": 0.5, "z": 1 },
+      "ispS": 65,
+      "powerConsumptionW": 0.3,
+      "unlockedBy": "tech-propulsion-basic",
+      "description": "Sıkıştırılmış gazı püskürterek küçük yörünge düzeltmeleri yapar."
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+/* =========================================================
+   main.css — Ortak tema, renkler, tipografi ve temel bileşenler
+   Diğer CSS dosyaları buradaki değişkenleri (--...) kullanır.
+   Renk değiştirmek için sadece :root bölümünü düzenlemek yeterli.
+   ========================================================= */
+
+:root {
+  /* Renk paleti: koyu lacivert, siyah, gri, beyaz, kontrollü mavi */
+  --color-space:      #05070d;  /* en koyu arka plan (uzay siyahı) */
+  --color-navy-900:   #0a1220;  /* ana arka plan */
+  --color-navy-800:   #101b2e;  /* panel arka planı */
+  --color-navy-700:   #18263d;  /* panel kenarı / hover */
+  --color-gray-500:   #6b778a;  /* ikincil metin */
+  --color-gray-300:   #a9b3c2;  /* normal metin */
+  --color-white:      #e9eef5;  /* başlıklar */
+  --color-accent:     #3d8bfd;  /* kontrollü mavi vurgu */
+  --color-accent-dim: #1d4f9a;
+  --color-ok:         #3fb68b;  /* başarılı */
+  --color-warn:       #e0a83a;  /* uyarı */
+  --color-fail:       #e05555;  /* hata */
+
+  --font-ui:   "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+
+  --radius: 6px;
+  --gap: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--color-navy-900);
+  color: var(--color-gray-300);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* Hafif yıldız alanı arka planı (görsel kimlik) */
+body {
+  background:
+    radial-gradient(1px 1px at 20% 30%, #ffffff22 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 80%, #ffffff1a 50%, transparent 51%),
+    radial-gradient(1px 1px at 45% 60%, #ffffff14 50%, transparent 51%),
+    var(--color-navy-900);
+  background-size: 220px 220px, 310px 310px, 170px 170px, auto;
+}
+
+h1, h2, h3 { color: var(--color-white); font-weight: 600; margin: 0 0 8px; }
+h1 { font-size: 22px; letter-spacing: 0.02em; }
+h2 { font-size: 17px; }
+h3 { font-size: 15px; }
+
+code, .mono { font-family: var(--font-mono); font-size: 13px; }
+
+/* ---------- Üst bar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: var(--color-space);
+  border-bottom: 1px solid var(--color-navy-700);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  box-shadow: inset 0 0 0 5px var(--color-space), inset 0 0 0 8px var(--color-accent-dim);
+}
+.brand-name { color: var(--color-white); font-weight: 700; letter-spacing: 0.18em; font-size: 15px; }
+.brand-sub  { color: var(--color-gray-500); font-size: 12px; }
+.topbar-slogan { color: var(--color-gray-500); font-size: 13px; letter-spacing: 0.06em; }
+
+/* ---------- Ana alan ---------- */
+.app { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+.loading, .noscript { color: var(--color-gray-500); font-family: var(--font-mono); }
+
+/* ---------- Ortak panel bileşeni ---------- */
+.panel {
+  background: var(--color-navy-800);
+  border: 1px solid var(--color-navy-700);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: var(--gap);
+}
+.panel-title {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  font-size: 12px; color: var(--color-gray-500);
+}
+
+/* ---------- Butonlar ---------- */
+.btn {
+  font: inherit;
+  color: var(--color-white);
+  background: var(--color-navy-700);
+  border: 1px solid var(--color-accent-dim);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--color-accent); }
+.btn-primary { background: var(--color-accent-dim); border-color: var(--color-accent); }
+
+/* ---------- Durum etiketleri ---------- */
+.status { font-family: var(--font-mono); font-size: 12px; padding: 2px 8px; border-radius: 4px; }
+.status-ok   { color: var(--color-ok);   background: #3fb68b1a; }
+.status-warn { color: var(--color-warn); background: #e0a83a1a; }
+.status-fail { color: var(--color-fail); background: #e055551a; }
+
+/* ---------- Eğitim notu (simülasyon değerleri gerçek değildir) ---------- */
+.edu-note {
+  font-size: 12px; color: var(--color-gray-500);
+  border-left: 2px solid var(--color-accent-dim);
+  padding-left: 10px; margin-top: 12px;
+}
+
+/* ---------- Sistem kontrol ekranı (Aşama 1) ---------- */
+.check-list { list-style: none; margin: 0; padding: 0; }
+.check-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--color-navy-700);
+}
+.check-list li:last-child { border-bottom: none; }
+.check-detail { color: var(--color-gray-500); font-size: 13px; }

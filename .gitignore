@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# Editörler
+.vscode/
+.idea/
+*.swp
+
+# Geçici dosyalar
+*.log
+node_modules/

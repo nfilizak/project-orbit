@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PROJECT ORBIT — Uzay Mühendisliği ve Keşif Simülatörü</title>
+  <meta name="description" content="Lise öğrencileri için uzay mühendisliği ve keşif simülasyon oyunu. Tasarla. Mühendislik yap. Keşfet.">
+
+  <!-- Tüm yollar göreli (./) yazıldı: GitHub Pages'te site
+       kullanici.github.io/project-orbit/ gibi bir alt adreste çalışır. -->
+  <link rel="stylesheet" href="./css/main.css">
+  <link rel="stylesheet" href="./css/dashboard.css">
+  <link rel="stylesheet" href="./css/laboratory.css">
+  <link rel="stylesheet" href="./css/spacecraft.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <div class="brand-name">PROJECT ORBIT</div>
+        <div class="brand-sub">Uzay Mühendisliği ve Keşif Simülatörü</div>
+      </div>
+    </div>
+    <div class="topbar-slogan">Tasarla. Mühendislik yap. Keşfet.</div>
+  </header>
+
+  <!-- Bütün ekranlar bu alana navigation.js tarafından çizilir. -->
+  <main id="app" class="app" aria-live="polite">
+    <p class="loading">Sistemler başlatılıyor…</p>
+  </main>
+
+  <noscript>
+    <p class="noscript">PROJECT ORBIT çalışmak için JavaScript gerektirir. Lütfen tarayıcınızda JavaScript'i etkinleştirin.</p>
+  </noscript>
+
+  <!-- type="module": modern JavaScript modül sistemi. Her dosya kendi
+       bağımlılıklarını import ile çağırır, global değişken kirliliği olmaz. -->
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

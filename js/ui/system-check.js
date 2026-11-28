@@ -1,0 +1,236 @@
+/**
+ * system-check.js — Sistem kontrol ekranı (Aşama 1)
+ *
+ * Oyunun temel parçalarının doğru çalıştığını tarayıcıda test eder:
+ * veri dosyaları, kayıt sistemi, olay yolu, fizik formülleri ve
+ * tasarım hesapları. Her yeni aşamada buraya yeni kontroller eklenecek.
+ *
+ * Bu ekran ileride "geliştirici araçları" olarak #/sistem adresinde kalır;
+ * oyuncunun gördüğü ana ekran Aşama 2'de yapılacak dashboard olacak.
+ */
+
+import { bus, createEventBus } from "../core/event-bus.js";
+import { getState, update, SCHEMA_VERSION } from "../core/game-state.js";
+import { isPersistent, saveJSON, loadJSON, removeKey } from "../core/storage.js";
+import { applyXp, rankForLevel } from "../core/progression.js";
+import * as physics from "../systems/physics.js";
+import { indexCatalog, computeDesignSummary } from "../systems/engineering.js";
+import { createSimulation } from "../systems/simulation.js";
+import { computeMissionScore, isMissionUnlocked, MISSION_STAGES } from "../systems/missions.js";
+
+/** Yaklaşık eşitlik (ondalıklı sayılar için). */
+const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) <= tolerance;
+
+/** Her kontrol { name, run } biçimindedir. run() { ok, detail } döndürür. */
+function buildChecks(data) {
+  return [
+    {
+      name: "Veri dosyaları yüklendi",
+      run: () => {
+        const counts = `${data.missions.missions.length} görev, ${data.components.components.length} parça, ${data.technologies.technologies.length} teknoloji`;
+        const ok = data.missions.missions.length === 10;
+        return { ok, detail: counts };
+      },
+    },
+    {
+      name: "Görev zinciri tutarlı",
+      run: () => {
+        const ids = new Set(data.missions.missions.map((m) => m.id));
+        const broken = data.missions.missions.flatMap((m) =>
+          (m.prerequisites ?? []).filter((p) => !ids.has(p)).map((p) => `${m.id}→${p}`)
+        );
+        const first = data.missions.missions[0];
+        const ok = broken.length === 0 && isMissionUnlocked(first, {});
+        return { ok, detail: ok ? `${MISSION_STAGES.length} aşamalı görev akışı` : `Kırık bağlantı: ${broken.join(", ")}` };
+      },
+    },
+    {
+      name: "Parça kataloğu tutarlı",
+      run: () => {
+        const techIds = new Set(data.technologies.technologies.map((t) => t.id));
+        const bad = data.components.components.filter((c) => c.unlockedBy && !techIds.has(c.unlockedBy));
+        return { ok: bad.length === 0, detail: bad.length ? `Bilinmeyen teknoloji: ${bad.map((c) => c.id).join(", ")}` : "Tüm parçalar bir teknolojiye bağlı" };
+      },
+    },
+    {
+      name: "Kayıt sistemi",
+      run: () => {
+        const key = "__orbit_selftest__";
+        saveJSON(key, { value: 42 });
+        const ok = loadJSON(key)?.value === 42;
+        removeKey(key);
+        return { ok, detail: isPersistent() ? "localStorage etkin (ilerleme kalıcı)" : "Geçici bellek (gizli sekme?)" };
+      },
+    },
+    {
+      name: "Oyun durumu",
+      run: () => {
+        const state = getState();
+        return { ok: state.schemaVersion === SCHEMA_VERSION, detail: `Kayıt sürümü ${state.schemaVersion}, seviye ${state.player.level} (${rankForLevel(state.player.level)})` };
+      },
+    },
+    {
+      name: "Olay yolu",
+      run: () => {
+        const testBus = createEventBus();
+        let received = null;
+        testBus.once("ping", (payload) => (received = payload));
+        testBus.emit("ping", "pong");
+        testBus.emit("ping", "ikinci"); // once() ikinciyi almamalı
+        return { ok: received === "pong", detail: "Yayınla / dinle / bir kez dinle" };
+      },
+    },
+    {
+      name: "Seviye sistemi",
+      run: () => {
+        const result = applyXp(1, 0, 260); // 100 (1→2) + 150 (2→3) = 250, 10 artar
+        return { ok: result.level === 3 && result.xp === 10, detail: "260 XP → seviye 3 (+10 XP)" };
+      },
+    },
+    {
+      name: "Fizik: Ohm kanunu",
+      run: () => {
+        const i = physics.current(9, 450);
+        return { ok: near(i, 0.02), detail: `9 V / 450 Ω = ${(i * 1000).toFixed(1)} mA` };
+      },
+    },
+    {
+      name: "Fizik: seri / paralel direnç",
+      run: () => {
+        const s = physics.seriesResistance([100, 200]);
+        const p = physics.parallelResistance([100, 100]);
+        return { ok: s === 300 && near(p, 50), detail: `Seri 100+200 = ${s} Ω, paralel 100‖100 = ${p} Ω` };
+      },
+    },
+    {
+      name: "Fizik: yörünge hızı",
+      run: () => {
+        const v = physics.circularOrbitVelocity(400) / 1000;
+        const t = physics.orbitalPeriodMinutes(400);
+        return { ok: v > 7.6 && v < 7.7, detail: `400 km: ${v.toFixed(2)} km/s, tur süresi ${t.toFixed(0)} dk` };
+      },
+    },
+    {
+      name: "Fizik: roket denklemi",
+      run: () => {
+        const dv = physics.rocketDeltaV(300, 1000, 368);
+        return { ok: dv > 2900 && dv < 3000, detail: `Isp 300 s, 1000→368 kg: Δv ≈ ${dv.toFixed(0)} m/s` };
+      },
+    },
+    {
+      name: "Tasarım hesabı",
+      run: () => {
+        const catalog = indexCatalog(data.components.components);
+        const design = {
+          parts: [
+            { componentId: "body-cubesat-1u", position: { x: 0, y: 0, z: 0 } },
+            { componentId: "battery-liion-small", position: { x: 0, y: -1, z: 0 } },
+            { componentId: "solar-panel-body", position: { x: 0, y: 1, z: 0 } },
+          ],
+        };
+        const s = computeDesignSummary(design, catalog);
+        const ok = s.missingComponents.length === 0 && s.totalMassKg > 0;
+        return { ok, detail: `${s.totalMassKg.toFixed(2)} kg, ${s.totalCost} kredi, enerji dengesi ${s.powerBalanceW >= 0 ? "+" : ""}${s.powerBalanceW.toFixed(1)} W` };
+      },
+    },
+    {
+      name: "Simülasyon çalıştırıcısı",
+      run: () => {
+        // Serbest düşme: 2 saniyede hız ≈ 19.6 m/s
+        const sim = createSimulation({
+          initialState: { velocity: 0 },
+          step: (s, dt) => ({ velocity: s.velocity + physics.CONSTANTS.g0 * dt }),
+          dt: 0.01,
+        });
+        const { state } = sim.run(2);
+        return { ok: near(state.velocity, 19.61, 0.01), detail: `Serbest düşme, 2 s → ${state.velocity.toFixed(2)} m/s` };
+      },
+    },
+    {
+      name: "Puanlama",
+      run: () => {
+        const score = computeMissionScore({ technical: 100, energy: 80, cost: 60, design: 70, requirements: 100 });
+        // 100×0.30 + 80×0.20 + 60×0.15 + 70×0.15 + 100×0.20 = 85.5 → 86
+        return { ok: score === 86, detail: `Örnek görev puanı: ${score}/100` };
+      },
+    },
+  ];
+}
+
+function runChecks(checks) {
+  return checks.map((check) => {
+    try {
+      return { name: check.name, ...check.run() };
+    } catch (error) {
+      return { name: check.name, ok: false, detail: `Hata: ${error.message}` };
+    }
+  });
+}
+
+export function createSystemCheckScreen() {
+  let unsubscribe = null;
+
+  return {
+    title: "Sistem Kontrolü",
+
+    render(container, context) {
+      const results = runChecks(buildChecks(context.data));
+      const passed = results.filter((r) => r.ok).length;
+      const allOk = passed === results.length;
+
+      container.innerHTML = `
+        <section class="panel">
+          <div class="panel-title">
+            <span>Aşama 1 · Sistem kontrolü</span>
+            <span class="status ${allOk ? "status-ok" : "status-fail"}">${passed}/${results.length} başarılı</span>
+          </div>
+          <h1>${allOk ? "Tüm sistemler hazır." : "Bazı sistemlerde sorun var."}</h1>
+          <p>Bu ekran, oyunun temel modüllerinin doğru çalıştığını kontrol eder. Ana kontrol paneli Aşama 2'de bu ekranın yerini alacak.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>Kontroller</span></div>
+          <ul class="check-list">
+            ${results
+              .map(
+                (r) => `
+              <li>
+                <div>
+                  <div>${r.name}</div>
+                  <div class="check-detail">${r.detail ?? ""}</div>
+                </div>
+                <span class="status ${r.ok ? "status-ok" : "status-fail"}">${r.ok ? "TAMAM" : "HATA"}</span>
+              </li>`
+              )
+              .join("")}
+          </ul>
+          <p class="edu-note">Fizik değerleri lise seviyesinde sadeleştirilmiş eğitim modelleridir; gerçek mühendislik hesaplarının yerine geçmez.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title"><span>Kayıt testi</span></div>
+          <p>Butona bas, sonra sayfayı yenile (F5 / Cmd+R). Sayaç artmaya devam ediyorsa ilerleme kaydı çalışıyor demektir.</p>
+          <p class="mono">Test sayacı: <strong id="xp-readout">${getState().player.xp}</strong> XP</p>
+          <button class="btn btn-primary" id="add-xp">+10 XP ekle</button>
+        </section>
+      `;
+
+      container.querySelector("#add-xp").addEventListener("click", () => {
+        update((draft) => {
+          const result = applyXp(draft.player.level, draft.player.xp, 10);
+          draft.player.level = result.level;
+          draft.player.xp = result.xp;
+        }, "system-check:add-xp");
+      });
+
+      unsubscribe = bus.on("state:changed", ({ state }) => {
+        const readout = container.querySelector("#xp-readout");
+        if (readout) readout.textContent = `${state.player.xp} (seviye ${state.player.level})`;
+      });
+    },
+
+    destroy() {
+      unsubscribe?.();
+    },
+  };
+}

@@ -1,0 +1,44 @@
+/**
+ * progression.js — Seviye ve deneyim (XP) sistemi
+ *
+ * Saf hesaplama modülü: ekrana dokunmaz. Oyuncunun XP'sine göre
+ * seviyesini ve unvanını hesaplar. Aşama 4'te genişletilecek.
+ */
+
+/** Seviyelere karşılık gelen unvanlar. */
+export const RANKS = [
+  { minLevel: 1,  title: "Stajyer Mühendis" },
+  { minLevel: 3,  title: "Mühendis Adayı" },
+  { minLevel: 5,  title: "Mühendis" },
+  { minLevel: 8,  title: "Kıdemli Mühendis" },
+  { minLevel: 12, title: "Baş Mühendis" },
+];
+
+/** Bir sonraki seviyeye geçmek için gereken XP (seviye büyüdükçe artar). */
+export function xpToNextLevel(level) {
+  return 100 + (level - 1) * 50;
+}
+
+/**
+ * XP ekler, gerekirse seviye atlatır.
+ * @returns {{ level: number, xp: number, levelsGained: number }}
+ */
+export function applyXp(level, xp, gainedXp) {
+  let newLevel = level;
+  let newXp = xp + gainedXp;
+  let levelsGained = 0;
+  while (newXp >= xpToNextLevel(newLevel)) {
+    newXp -= xpToNextLevel(newLevel);
+    newLevel += 1;
+    levelsGained += 1;
+  }
+  return { level: newLevel, xp: newXp, levelsGained };
+}
+
+export function rankForLevel(level) {
+  let current = RANKS[0].title;
+  for (const rank of RANKS) {
+    if (level >= rank.minLevel) current = rank.title;
+  }
+  return current;
+}

@@ -1,0 +1,76 @@
+# PROJECT ORBIT — Mimari
+
+Bu belge kodun nasıl düzenlendiğini ve neden böyle düzenlendiğini anlatır.
+
+## Temel kural
+
+**Oyun mantığı ekranı bilmez.** Hesaplar (fizik, kütle, puan) ve oyun durumu, ekrana çizim yapan koddan tamamen ayrıdır. Bu sayede:
+
+- Hesaplar ekran açmadan test edilebilir (bkz. `#/sistem` ekranı).
+- 2D çizim ileride Three.js ile 3D'ye çevrildiğinde oyun mantığı değişmez.
+- Unity'ye geçilirse JSON verileri, formüller ve kurallar aynen taşınabilir.
+
+## Katmanlar
+
+```
+data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + render/ (ekran)
+```
+
+| Katman | Klasör | Görevi | DOM'a dokunur mu? |
+|---|---|---|---|
+| Veri | `data/` | Görevler, parçalar, teknolojiler | Hayır |
+| Çekirdek | `js/core/` | Oyun durumu, kayıt, olay yolu, ilerleme, veri yükleme | Hayır |
+| Sistemler | `js/systems/` | Fizik formülleri, tasarım hesapları, simülasyon, görev puanlama | Hayır |
+| Arayüz | `js/ui/` | Ekranlar, butonlar, paneller | Evet |
+| Çizici | `js/render/` | Uzay aracı ve sahne çizimi | Evet |
+
+## Modüller
+
+| Dosya | Görev |
+|---|---|
+| `js/app.js` | Verileri yükler, durumu başlatır, ekranları kaydeder |
+| `js/navigation.js` | `#/adres` biçiminde ekran geçişi (GitHub Pages'te 404 oluşmaz) |
+| `js/core/event-bus.js` | Modüller arası haberleşme (yayınla / dinle) |
+| `js/core/storage.js` | localStorage kaydı; kullanılamazsa geçici bellek |
+| `js/core/game-state.js` | Oyunun tek doğru kaynağı; sürümlü kayıt formatı |
+| `js/core/progression.js` | XP, seviye ve unvan hesabı |
+| `js/core/data-loader.js` | JSON dosyalarını yükler, anlaşılır hata verir |
+| `js/systems/physics.js` | Eğitim amaçlı formüller (Ohm, Newton, sürükleme, roket denklemi, yörünge, ısı) |
+| `js/systems/engineering.js` | Tasarım özeti: kütle, kütle merkezi, enerji dengesi, maliyet |
+| `js/systems/simulation.js` | Sabit zaman adımlı simülasyon çalıştırıcısı |
+| `js/systems/missions.js` | Görev aşamaları, kilit durumu, 5 kriterli puanlama |
+| `js/render/renderer-2d.js` | Canvas çizici; 3D çizici aynı arayüzü uygulayacak |
+| `js/ui/system-check.js` | Geliştirici kontrol ekranı (`#/sistem`) |
+
+## Bölümler arası ilişki
+
+- **Research** yeni teknolojileri açar → teknolojiler yeni **parçaları** açar (`components.json` → `unlockedBy`).
+- Parçalar **Laboratories**'te test edilir, **Engineering**'de tasarıma eklenir.
+- Tasarımlar **Hangar**'da saklanır (`state.hangar.spacecraft`).
+- **Missions** ve **Exploration** Hangar'daki araçlarla oynanır; sonuçlar XP, kredi ve yeni teknoloji kazandırır.
+
+## Durum değiştirme kuralı
+
+Arayüz durumu doğrudan değiştirmez:
+
+```js
+update((draft) => { draft.player.xp += 10; }, "neden");
+```
+
+`update()` değişikliği uygular, kaydeder ve `state:changed` olayını yayınlar. Ekranlar bu olayı dinleyip kendini günceller.
+
+## Kayıt formatı ve sürümler
+
+Kayıtta `schemaVersion` alanı bulunur. Format değiştiğinde `game-state.js` içindeki `migrate()` fonksiyonu eski kayıtları yeni formata çevirir; oyuncuların ilerlemesi kaybolmaz.
+
+## 3D'ye hazırlık
+
+- Tasarımdaki her parçanın konumu `{ x, y, z }` olarak saklanır; 2D ekran `z`'yi kullanmaz.
+- Çizici yalnızca düz veri biçiminde bir **sahne tanımı** alır. `renderer-3d.js` aynı `mount / render / destroy` fonksiyonlarını Three.js ile uygulayacak.
+- Simülasyon sayı üretir, çizmez.
+
+## GitHub Pages notları
+
+- Tüm yollar göreli (`./css/...`, `./data/...`); site alt adreste (`/project-orbit/`) çalışır.
+- `.nojekyll` dosyası, GitHub'ın dosyaları Jekyll ile işlemesini engeller.
+- Ekran adresleri `#` ile yazılır, böylece sayfa yenilemede 404 hatası oluşmaz.

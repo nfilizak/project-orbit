@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "technologies": [
+    {
+      "id": "tech-basic-electronics",
+      "name": "Temel Elektronik",
+      "description": "Devre elemanları, gövde ve uçuş bilgisayarı. Başlangıçta açıktır.",
+      "cost": 0,
+      "requires": []
+    },
+    {
+      "id": "tech-sensors",
+      "name": "Sensör Teknolojileri",
+      "description": "Sıcaklık ve manyetik alan sensörleri.",
+      "cost": 200,
+      "requires": ["tech-basic-electronics"]
+    },
+    {
+      "id": "tech-solar-power",
+      "name": "Güneş Enerjisi",
+      "description": "Gövde ve açılır güneş panelleri.",
+      "cost": 300,
+      "requires": ["tech-basic-electronics"]
+    },
+    {
+      "id": "tech-propulsion-basic",
+      "name": "Temel İtki",
+      "description": "Küçük yörünge düzeltmeleri için soğuk gaz iticileri.",
+      "cost": 400,
+      "requires": ["tech-solar-power"]
+    },
+    {
+      "id": "tech-communication",
+      "name": "Uzay Haberleşmesi",
+      "description": "Yer istasyonuyla UHF bant haberleşme.",
+      "cost": 400,
+      "requires": ["tech-sensors"]
+    },
+    {
+      "id": "tech-thermal-protection",
+      "name": "Isı Koruma",
+      "description": "Çok katmanlı yalıtım ve ısı yönetimi.",
+      "cost": 500,
+      "requires": ["tech-sensors"]
+    },
+    {
+      "id": "tech-aerodynamics",
+      "name": "Aerodinamik",
+      "description": "Atmosfer içi uçuş için kanatlar ve kontrol yüzeyleri (Aşama 7+).",
+      "cost": 600,
+      "requires": ["tech-thermal-protection"]
+    }
+  ]
+}
