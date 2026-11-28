@@ -15,6 +15,7 @@ const DATA_FILES = {
   missions: "./data/missions.json",
   components: "./data/components.json",
   technologies: "./data/technologies.json",
+  sections: "./data/sections.json",
 };
 
 export class DataLoadError extends Error {}

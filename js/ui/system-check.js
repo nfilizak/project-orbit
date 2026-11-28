@@ -10,13 +10,15 @@
  */
 
 import { bus, createEventBus } from "../core/event-bus.js";
-import { getState, update, SCHEMA_VERSION } from "../core/game-state.js";
+import { getState, update, resetState, SCHEMA_VERSION } from "../core/game-state.js";
+import { completeMission, hasActiveCareer, validatePlayerName } from "../core/actions.js";
 import { isPersistent, saveJSON, loadJSON, removeKey } from "../core/storage.js";
 import { applyXp, rankForLevel } from "../core/progression.js";
 import * as physics from "../systems/physics.js";
 import { indexCatalog, computeDesignSummary } from "../systems/engineering.js";
 import { createSimulation } from "../systems/simulation.js";
-import { computeMissionScore, isMissionUnlocked, MISSION_STAGES } from "../systems/missions.js";
+import { computeMissionScore, isMissionUnlocked, getActiveMission, MISSION_STAGES } from "../systems/missions.js";
+import { isSectionUnlocked } from "../systems/sections.js";
 
 /** Yaklaşık eşitlik (ondalıklı sayılar için). */
 const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) <= tolerance;
@@ -27,8 +29,8 @@ function buildChecks(data) {
     {
       name: "Veri dosyaları yüklendi",
       run: () => {
-        const counts = `${data.missions.missions.length} görev, ${data.components.components.length} parça, ${data.technologies.technologies.length} teknoloji`;
-        const ok = data.missions.missions.length === 10;
+        const counts = `${data.missions.missions.length} görev, ${data.components.components.length} parça, ${data.technologies.technologies.length} teknoloji, ${data.sections.sections.length} bölüm`;
+        const ok = data.missions.missions.length === 10 && data.sections.sections.length === 6;
         return { ok, detail: counts };
       },
     },
@@ -147,7 +149,43 @@ function buildChecks(data) {
       },
     },
     {
+      name: "Aktif görev seçimi",
+      run: () => {
+        const missions = data.missions.missions;
+        const first = getActiveMission(missions, {})?.id;
+        const second = getActiveMission(missions, { m01: { score: 80 } })?.id;
+        const allDone = Object.fromEntries(missions.map((m) => [m.id, { score: 100 }]));
+        const none = getActiveMission(missions, allDone);
+        return { ok: first === "m01" && second === "m02" && none === null, detail: "Yeni oyun → m01, m01 sonrası → m02, hepsi bitince → yok" };
+      },
+    },
+    {
+      name: "Bölüm kilitleri",
+      run: () => {
+        const sections = data.sections.sections;
+        const byId = (id) => sections.find((s) => s.id === id);
+        const missionIds = new Set(data.missions.missions.map((m) => m.id));
+        const badRefs = sections.filter((s) => s.unlockAfter && !missionIds.has(s.unlockAfter));
+        const ok =
+          badRefs.length === 0 &&
+          isSectionUnlocked(byId("missions"), {}) &&
+          !isSectionUnlocked(byId("hangar"), {}) &&
+          isSectionUnlocked(byId("hangar"), { m03: {} }) &&
+          isSectionUnlocked(byId("exploration"), {}, "sandbox");
+        const openNow = sections.filter((s) => isSectionUnlocked(s, {})).length;
+        return { ok, detail: `Yeni oyunda ${openNow}/6 bölüm açık; serbest modda hepsi açık` };
+      },
+    },
+    {
+      name: "Oyuncu adı doğrulama",
+      run: () => {
+        const ok = validatePlayerName("A") !== null && validatePlayerName("Ayşe") === null && validatePlayerName("x".repeat(30)) !== null;
+        return { ok, detail: "Çok kısa / geçerli / çok uzun ad" };
+      },
+    },
+    {
       name: "Puanlama",
+
       run: () => {
         const score = computeMissionScore({ technical: 100, energy: 80, cost: 60, design: 70, requirements: 100 });
         // 100×0.30 + 80×0.20 + 60×0.15 + 70×0.15 + 100×0.20 = 85.5 → 86
@@ -167,6 +205,14 @@ function runChecks(checks) {
   });
 }
 
+/** Görev testi panelindeki özet satırı. */
+function careerSummary() {
+  const state = getState();
+  if (!state.player.name) return "Kayıtlı kariyer yok. Önce ana menüden yeni kariyer başlat.";
+  const done = Object.keys(state.missions.completed).length;
+  return `${state.player.name} · seviye ${state.player.level} · ${state.player.credits} kredi · ${done}/10 görev`;
+}
+
 export function createSystemCheckScreen() {
   let unsubscribe = null;
 
@@ -181,11 +227,12 @@ export function createSystemCheckScreen() {
       container.innerHTML = `
         <section class="panel">
           <div class="panel-title">
-            <span>Aşama 1 · Sistem kontrolü</span>
+            <span>Geliştirici araçları · Sistem kontrolü</span>
             <span class="status ${allOk ? "status-ok" : "status-fail"}">${passed}/${results.length} başarılı</span>
           </div>
           <h1>${allOk ? "Tüm sistemler hazır." : "Bazı sistemlerde sorun var."}</h1>
-          <p>Bu ekran, oyunun temel modüllerinin doğru çalıştığını kontrol eder. Ana kontrol paneli Aşama 2'de bu ekranın yerini alacak.</p>
+          <p>Bu ekran, oyunun temel modüllerinin doğru çalıştığını kontrol eder. Oyuncular bu ekranı görmez; geliştirme sırasında test için kullanılır.</p>
+          <p><a class="btn" href="#/">Ana menüye dön</a></p>
         </section>
 
         <section class="panel">
@@ -213,7 +260,20 @@ export function createSystemCheckScreen() {
           <p class="mono">Test sayacı: <strong id="xp-readout">${getState().player.xp}</strong> XP</p>
           <button class="btn btn-primary" id="add-xp">+10 XP ekle</button>
         </section>
+        <section class="panel">
+          <div class="panel-title"><span>Görev testi</span></div>
+          <p>Görev sistemi Aşama 5'te gelecek. O zamana kadar bölüm kilitlerini denemek için sıradaki görevi "tamamlanmış" sayabilirsin (puan 80, ödüller verilir).</p>
+          <p class="mono" id="career-readout"></p>
+          <div class="form-buttons">
+            <button class="btn btn-primary" id="complete-next">Sıradaki görevi tamamla</button>
+            <button class="btn" id="reset-progress">İlerlemeyi sıfırla</button>
+          </div>
+          <p class="form-warning" id="reset-confirm" hidden>Emin misin? Tüm ilerleme silinecek. <button class="btn" id="reset-yes">Evet, sil</button></p>
+        </section>
       `;
+      container.querySelector("#career-readout").textContent = careerSummary();
+      container.querySelector("#complete-next").disabled = !hasActiveCareer();
+
 
       container.querySelector("#add-xp").addEventListener("click", () => {
         update((draft) => {
@@ -223,10 +283,28 @@ export function createSystemCheckScreen() {
         }, "system-check:add-xp");
       });
 
+      container.querySelector("#complete-next").addEventListener("click", () => {
+        const missions = context.data.missions.missions;
+        const next = getActiveMission(missions, getState().missions.completed);
+        if (next) completeMission(next.id, 80, missions);
+      });
+      container.querySelector("#reset-progress").addEventListener("click", () => {
+        container.querySelector("#reset-confirm").hidden = false;
+      });
+      container.querySelector("#reset-yes").addEventListener("click", () => {
+        resetState();
+        container.querySelector("#reset-confirm").hidden = true;
+      });
+
       unsubscribe = bus.on("state:changed", ({ state }) => {
         const readout = container.querySelector("#xp-readout");
         if (readout) readout.textContent = `${state.player.xp} (seviye ${state.player.level})`;
+        const career = container.querySelector("#career-readout");
+        if (career) career.textContent = careerSummary();
+        const button = container.querySelector("#complete-next");
+        if (button) button.disabled = !hasActiveCareer();
       });
+
     },
 
     destroy() {

@@ -13,9 +13,12 @@
 import { loadGameData } from "./core/data-loader.js";
 import { initState } from "./core/game-state.js";
 import { registerRoute, startRouter } from "./navigation.js";
+import { createMainMenuScreen } from "./ui/main-menu.js";
+import { createDashboardScreen } from "./ui/dashboard.js";
+import { createSectionPreviewScreen } from "./ui/section-preview.js";
 import { createSystemCheckScreen } from "./ui/system-check.js";
 
-export const APP_VERSION = "0.1.0"; // Aşama 1
+export const APP_VERSION = "0.2.0"; // Aşama 2
 
 async function boot() {
   const root = document.getElementById("app");
@@ -24,10 +27,12 @@ async function boot() {
     const data = await loadGameData();
     initState();
 
+    registerRoute("/", createMainMenuScreen);
+    registerRoute("/panel", createDashboardScreen);
+    registerRoute("/bolum/:id", createSectionPreviewScreen);
     registerRoute("/sistem", createSystemCheckScreen);
-    // Aşama 2'de: registerRoute("/panel", createDashboardScreen);
 
-    startRouter(root, { data, version: APP_VERSION }, "/sistem");
+    startRouter(root, { data, version: APP_VERSION }, "/");
 
     // Hata ayıklama için: tarayıcı konsolunda ORBIT yazarak verilere bakılabilir.
     window.ORBIT = { data, version: APP_VERSION };

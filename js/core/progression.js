@@ -35,6 +35,12 @@ export function applyXp(level, xp, gainedXp) {
   return { level: newLevel, xp: newXp, levelsGained };
 }
 
+/** Seviye çubuğu için: bu seviyede toplanan XP, gereken XP ve oran (0–1). */
+export function levelProgress(level, xp) {
+  const needed = xpToNextLevel(level);
+  return { xp, needed, ratio: Math.min(1, xp / needed) };
+}
+
 export function rankForLevel(level) {
   let current = RANKS[0].title;
   for (const rank of RANKS) {

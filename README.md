@@ -15,8 +15,8 @@ Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay m
 | Aşama | Konu | Durum |
 |---|---|---|
 | 1 | Mimari ve proje klasörleri | Tamamlandı |
-| 2 | Ana menü ve kontrol paneli | Sırada |
-| 3 | Araştırma merkezi navigasyonu | — |
+| 2 | Ana menü ve kontrol paneli | Tamamlandı |
+| 3 | Araştırma merkezi navigasyonu | Sırada |
 | 4 | Oyuncu profili ve ilerleme | — |
 | 5 | Görev sistemi | — |
 | 6 | Elektronik laboratuvarı | — |
@@ -60,7 +60,8 @@ project-orbit/
 │   ├── navigation.js     Ekranlar arası geçiş (#/adres)
 │   ├── core/             Durum, kayıt, olay yolu, ilerleme, veri yükleme
 │   ├── systems/          Fizik, mühendislik, simülasyon, görev mantığı
-│   ├── ui/               Ekranlar
+│   ├── core/actions.js   Oyun eylemleri (yeni kariyer, görev tamamlama)
+│   ├── ui/               Ekranlar (ana menü, kontrol paneli, bölümler)
 │   └── render/           Çiziciler (2D şimdi, 3D ileride)
 ├── data/                 Görevler, parçalar, teknolojiler (JSON)
 ├── assets/               Görseller ve ikonlar

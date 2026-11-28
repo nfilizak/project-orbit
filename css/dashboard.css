@@ -1,5 +1,167 @@
 /* =========================================================
-   dashboard.css — Ana kontrol paneli (dashboard) ve araştırma
-   merkezi haritası stilleri.
-   Aşama 2 ve 3'te doldurulacak.
+   dashboard.css — Ana menü, kontrol paneli ve bölüm önizleme
+   ekranlarının stilleri.
+   Bölümler: 1) Ana menü  2) Kontrol paneli  3) Bölüm kartları
+             4) Kampanya çizelgesi  5) Merkez durumu  6) Önizleme
    ========================================================= */
+
+/* ---------- 1) Ana menü ---------- */
+.menu { display: grid; gap: 24px; max-width: 900px; margin: 0 auto; }
+.menu-hero { display: grid; grid-template-columns: 220px 1fr; gap: 32px; align-items: center; padding-top: 16px; }
+.menu-title { font-size: 44px; letter-spacing: .2em; margin: 4px 0; }
+.menu-slogan { color: var(--color-gray-300); letter-spacing: .08em; margin: 0 0 16px; }
+.menu-story { color: var(--color-gray-500); max-width: 560px; margin: 0; }
+.menu-panel { max-width: 460px; width: 100%; }
+.menu-actions { display: grid; gap: 10px; }
+.menu-career { margin: 0 0 4px; font-size: 13px; color: var(--color-gray-500); }
+.menu-career strong { color: var(--color-white); }
+.menu-form h2 { margin-bottom: 4px; }
+.menu-form .muted { font-size: 14px; margin: 0; }
+.menu-footer { display: flex; gap: 16px; align-items: center; color: var(--color-gray-500); font-size: 13px; }
+.menu-footer a { color: var(--color-gray-500); }
+
+/* Yörünge animasyonu: gezegen etrafında dönen uydular */
+.orbit-visual { position: relative; width: 220px; height: 220px; }
+.orbit-planet {
+  position: absolute; inset: 80px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4f8fe8, #16365f 70%);
+  box-shadow: 0 0 40px #3d8bfd33;
+}
+.orbit-ring {
+  position: absolute; inset: 40px; border-radius: 50%;
+  border: 1px dashed #3d8bfd55;
+  animation: orbit-spin 12s linear infinite;
+}
+.orbit-ring-outer { inset: 6px; border-color: #a9b3c233; animation-duration: 26s; animation-direction: reverse; }
+.orbit-satellite {
+  position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px;
+  background: var(--color-white); border-radius: 2px; box-shadow: 0 0 8px var(--color-accent);
+}
+.orbit-satellite-small { width: 6px; height: 6px; margin-left: -3px; top: -3px; background: var(--color-gray-300); }
+@keyframes orbit-spin { to { transform: rotate(360deg); } }
+
+/* ---------- 2) Kontrol paneli ---------- */
+.dashboard-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px; }
+.dashboard-header h1 { margin: 0; }
+.dash-grid { display: grid; gap: var(--gap); }
+.dash-top { grid-template-columns: minmax(260px, 1fr) 2fr; }
+.dash-bottom { grid-template-columns: 1.4fr 1fr; margin-top: var(--gap); }
+.dash-grid > .panel, .dash-grid > div > .panel { margin-bottom: 0; }
+.dash-grid > div { display: grid; gap: var(--gap); align-content: start; }
+.section-heading { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--color-gray-500); margin: 24px 0 12px; font-weight: 500; }
+
+/* Oyuncu kartı */
+.player-head { display: flex; gap: 14px; align-items: center; margin-bottom: 16px; }
+.avatar {
+  width: 52px; height: 52px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--color-navy-900); border: 2px solid var(--color-accent);
+  color: var(--color-white); font-weight: 600; letter-spacing: .04em;
+}
+.player-name { margin: 0; font-size: 18px; }
+.level-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0 0; }
+.stat-grid div { background: var(--color-navy-900); border-radius: var(--radius); padding: 10px 12px; }
+.stat-grid dt, .telemetry dt { font-size: 12px; color: var(--color-gray-500); }
+.stat-grid dd { margin: 2px 0 0; font-size: 18px; color: var(--color-white); }
+
+/* Aktif görev kartı */
+.mission-card { border-color: var(--color-accent-dim); }
+.mission-title { font-size: 22px; margin-bottom: 6px; }
+.mission-card p { margin: 0 0 4px; }
+.stage-strip { list-style: none; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; padding: 0; margin: 4px 0 16px; }
+.stage-strip li {
+  display: flex; flex-direction: column; gap: 2px;
+  font-size: 11px; color: var(--color-gray-500);
+  border-top: 2px solid var(--color-navy-700); padding-top: 6px;
+}
+.stage-strip li:first-child { border-top-color: var(--color-accent); color: var(--color-gray-300); }
+.mission-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- 3) Bölüm kartları ---------- */
+.tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); }
+.tile {
+  display: flex; flex-direction: column; gap: 12px;
+  background: var(--color-navy-800); border: 1px solid var(--color-navy-700);
+  border-radius: var(--radius); padding: 18px;
+  color: inherit; text-decoration: none;
+  transition: border-color .15s, transform .15s;
+}
+a.tile:hover { border-color: var(--color-accent); transform: translateY(-2px); }
+.tile-icon {
+  width: 40px; height: 40px; border-radius: var(--radius);
+  display: grid; place-items: center;
+  background: var(--color-navy-900); color: var(--color-accent);
+}
+.tile-icon .icon { width: 22px; height: 22px; }
+.tile-icon-large { width: 64px; height: 64px; flex: none; }
+.tile-icon-large .icon { width: 34px; height: 34px; }
+.tile-body h3 { margin: 0; }
+.tile-code { margin: 0 0 6px; font-size: 12px; color: var(--color-gray-500); letter-spacing: .06em; }
+.tile-desc { margin: 0; font-size: 13px; color: var(--color-gray-300); }
+.tile-phase { margin-top: auto; font-size: 12px; font-family: var(--font-mono); color: var(--color-gray-500); }
+.tile-lock { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--color-gray-500); }
+.tile-lock .icon { width: 14px; height: 14px; }
+.tile-locked { opacity: .55; }
+.tile-locked .tile-icon { color: var(--color-gray-500); }
+
+/* ---------- 4) Kampanya çizelgesi ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline-item {
+  display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center;
+  padding: 8px 0; border-bottom: 1px solid var(--color-navy-700); font-size: 14px;
+}
+.timeline-item:last-child { border-bottom: none; }
+.timeline-marker {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 11px;
+  border: 1px solid var(--color-navy-700); color: var(--color-gray-500);
+}
+.timeline-marker .icon { width: 14px; height: 14px; }
+.timeline-status { font-size: 12px; color: var(--color-gray-500); }
+.timeline-title .muted { font-size: 12px; }
+.is-completed .timeline-marker { border-color: var(--color-ok); color: var(--color-ok); }
+.is-active .timeline-marker { border-color: var(--color-accent); color: var(--color-white); background: var(--color-accent-dim); }
+.is-active .timeline-status { color: var(--color-accent); }
+.is-locked { color: var(--color-gray-500); }
+.stars { color: var(--color-warn); letter-spacing: 2px; font-size: 13px; }
+
+/* ---------- 5) Merkez durumu ---------- */
+.telemetry { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0; }
+.telemetry dd { margin: 2px 0 0; color: var(--color-white); font-size: 14px; }
+.map-placeholder { position: relative; overflow: hidden; }
+.map-grid {
+  height: 110px; border-radius: var(--radius); margin-bottom: 8px;
+  background-image:
+    linear-gradient(var(--color-navy-700) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-navy-700) 1px, transparent 1px);
+  background-size: 22px 22px;
+  border: 1px solid var(--color-navy-700);
+}
+.map-placeholder p { margin: 0; font-size: 13px; }
+
+/* ---------- 6) Bölüm önizleme ---------- */
+.section-preview { max-width: 760px; margin: 0 auto; display: grid; gap: 16px; justify-items: start; }
+.preview-panel { width: 100%; }
+.preview-head { display: flex; gap: 20px; align-items: flex-start; }
+.preview-head h1 { margin-bottom: 4px; }
+.preview-head p:last-child { margin: 0; }
+.preview-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 20px 0 0; }
+.feature-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.feature-list li { display: flex; gap: 10px; align-items: center; }
+.feature-list .icon { width: 16px; height: 16px; color: var(--color-accent); }
+
+/* ---------- Dar ekranlar (tablet) ---------- */
+@media (max-width: 860px) {
+  .menu-hero { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  .menu-panel { margin: 0 auto; }
+  .menu-footer { justify-content: center; }
+  .dash-top, .dash-bottom { grid-template-columns: 1fr; }
+  .tile-grid { grid-template-columns: repeat(2, 1fr); }
+  .topbar-slogan { display: none; }
+}
+@media (max-width: 560px) {
+  .tile-grid { grid-template-columns: 1fr; }
+  .menu-title { font-size: 32px; }
+  .stage-strip { grid-template-columns: repeat(3, 1fr); }
+}

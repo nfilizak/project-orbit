@@ -29,7 +29,8 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | Dosya | Görev |
 |---|---|
 | `js/app.js` | Verileri yükler, durumu başlatır, ekranları kaydeder |
-| `js/navigation.js` | `#/adres` biçiminde ekran geçişi (GitHub Pages'te 404 oluşmaz) |
+| `js/navigation.js` | `#/adres` biçiminde ekran geçişi; `#/bolum/:id` gibi parametreli adresler (GitHub Pages'te 404 oluşmaz) |
+| `js/core/actions.js` | Oyun eylemleri: yeni kariyer, görev tamamlama ve ödüller. Arayüz durumu bu fonksiyonlarla değiştirir |
 | `js/core/event-bus.js` | Modüller arası haberleşme (yayınla / dinle) |
 | `js/core/storage.js` | localStorage kaydı; kullanılamazsa geçici bellek |
 | `js/core/game-state.js` | Oyunun tek doğru kaynağı; sürümlü kayıt formatı |
@@ -38,15 +39,30 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `js/systems/physics.js` | Eğitim amaçlı formüller (Ohm, Newton, sürükleme, roket denklemi, yörünge, ısı) |
 | `js/systems/engineering.js` | Tasarım özeti: kütle, kütle merkezi, enerji dengesi, maliyet |
 | `js/systems/simulation.js` | Sabit zaman adımlı simülasyon çalıştırıcısı |
-| `js/systems/missions.js` | Görev aşamaları, kilit durumu, 5 kriterli puanlama |
+| `js/systems/missions.js` | Görev aşamaları, kilit durumu, aktif görev seçimi, 5 kriterli puanlama |
+| `js/systems/sections.js` | Altı ana bölümün kilit mantığı (`data/sections.json`) |
 | `js/render/renderer-2d.js` | Canvas çizici; 3D çizici aynı arayüzü uygulayacak |
-| `js/ui/system-check.js` | Geliştirici kontrol ekranı (`#/sistem`) |
+| `js/ui/main-menu.js` | Ana menü ve yeni kariyer formu (`#/`) |
+| `js/ui/dashboard.js` | Görev kontrol merkezi (`#/panel`) |
+| `js/ui/section-preview.js` | Henüz geliştirilmemiş bölümlerin bilgi ekranı (`#/bolum/:id`) |
+| `js/ui/components/` | Ortak yardımcılar (`dom.js`) ve SVG ikonlar (`icons.js`) |
+| `js/ui/system-check.js` | Geliştirici kontrol ve test ekranı (`#/sistem`) |
+
+## Ekran adresleri
+
+| Adres | Ekran |
+|---|---|
+| `#/` | Ana menü |
+| `#/panel` | Görev kontrol merkezi (kariyer yoksa ana menüye yönlendirir) |
+| `#/bolum/missions` … `#/bolum/exploration` | Bölüm ekranları |
+| `#/sistem` | Geliştirici kontrolleri |
 
 ## Bölümler arası ilişki
 
 - **Research** yeni teknolojileri açar → teknolojiler yeni **parçaları** açar (`components.json` → `unlockedBy`).
 - Parçalar **Laboratories**'te test edilir, **Engineering**'de tasarıma eklenir.
 - Tasarımlar **Hangar**'da saklanır (`state.hangar.spacecraft`).
+- Bölümler kademeli açılır: her bölümün `unlockAfter` görevi tamamlanınca kilidi kalkar (serbest modda hepsi açık).
 - **Missions** ve **Exploration** Hangar'daki araçlarla oynanır; sonuçlar XP, kredi ve yeni teknoloji kazandırır.
 
 ## Durum değiştirme kuralı

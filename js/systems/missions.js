@@ -55,6 +55,36 @@ export function computeMissionScore(criterionScores, customWeights = {}) {
   return weightSum > 0 ? Math.round(total / weightSum) : 0;
 }
 
+/** Görevleri kampanya sırasına göre sıralar (orijinal diziyi değiştirmez). */
+export function sortMissions(missions) {
+  return [...missions].sort((a, b) => a.order - b.order);
+}
+
+/**
+ * Bir görevin oyuncu açısından durumu:
+ *  "completed" tamamlandı · "active" sıradaki görev · "available" açık · "locked" kilitli
+ */
+export function getMissionStatus(mission, completedMap, activeMissionId) {
+  if (completedMap[mission.id]) return "completed";
+  if (mission.id === activeMissionId) return "active";
+  return isMissionUnlocked(mission, completedMap) ? "available" : "locked";
+}
+
+/** Sıradaki görev: sırası en küçük, tamamlanmamış ve açık olan görev. Hepsi bittiyse null. */
+export function getActiveMission(missions, completedMap) {
+  return (
+    sortMissions(missions).find(
+      (mission) => !completedMap[mission.id] && isMissionUnlocked(mission, completedMap)
+    ) ?? null
+  );
+}
+
+/** Kampanya ilerlemesi: { completed, total, ratio } */
+export function getCampaignProgress(missions, completedMap) {
+  const completed = missions.filter((mission) => completedMap[mission.id]).length;
+  return { completed, total: missions.length, ratio: missions.length ? completed / missions.length : 0 };
+}
+
 /** Puanı yıldız derecesine çevirir (1–3). */
 export function starsForScore(score) {
   if (score >= 85) return 3;
