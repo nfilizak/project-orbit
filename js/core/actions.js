@@ -181,3 +181,52 @@ export function finishMission(content) {
   completeMission(content.missionId, report.total);
   return getState().missions.lastReport;
 }
+
+// ---------- Hangar (Aşama 7) ----------
+
+export const HANGAR_LIMIT = 12;
+
+/** Tasarım adını kontrol eder. */
+export function validateDesignName(rawName) {
+  const name = (rawName ?? "").trim();
+  if (name.length < 2) return "Tasarım adı en az 2 karakter olmalı.";
+  if (name.length > 30) return "Tasarım adı en fazla 30 karakter olabilir.";
+  return null;
+}
+
+/**
+ * Bir tasarımı hangara kaydeder. Aynı adda tasarım varsa üzerine yazar.
+ * @param {string} name
+ * @param {object} design  spacecraft.js tasarım biçimi
+ * @param {object} summary summarizeDesign() çıktısı (liste için özet bilgiler)
+ */
+export function saveSpacecraft(rawName, design, summary) {
+  const error = validateDesignName(rawName);
+  if (error) throw new Error(error);
+  const name = rawName.trim();
+  const list = getState().hangar.spacecraft;
+  const existing = list.find((s) => s.name.toLocaleLowerCase("tr-TR") === name.toLocaleLowerCase("tr-TR"));
+  if (!existing && list.length >= HANGAR_LIMIT) throw new Error(`Hangar dolu (en fazla ${HANGAR_LIMIT} tasarım). Önce bir tasarımı sil.`);
+  const record = {
+    id: existing?.id ?? `sc-${Date.now().toString(36)}`,
+    name,
+    design,
+    savedAt: new Date().toISOString(),
+    unitsU: summary.unitsU,
+    massKg: Math.round(summary.totalMassKg * 1000) / 1000,
+    cost: summary.totalCost,
+  };
+  update((draft) => {
+    const i = draft.hangar.spacecraft.findIndex((s) => s.id === record.id);
+    if (i >= 0) draft.hangar.spacecraft[i] = record;
+    else draft.hangar.spacecraft.push(record);
+  }, "hangar:save");
+  bus.emit("hangar:saved", { record, overwritten: Boolean(existing) });
+  return record;
+}
+
+export function deleteSpacecraft(id) {
+  update((draft) => {
+    draft.hangar.spacecraft = draft.hangar.spacecraft.filter((s) => s.id !== id);
+  }, "hangar:delete");
+}

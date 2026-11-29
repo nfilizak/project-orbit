@@ -44,6 +44,8 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `js/systems/achievements.js` | Başarı rozetlerinin koşul kontrolü ve ilerleme hesabı (`data/achievements.json`) |
 | `js/systems/tasks.js` | Alıştırma türlerinin kontrolü ve puanlaması; Türkçe sayı okuma ("7,67", "400.000") |
 | `js/systems/mission-runner.js` | Görev akışı (aşamalar), görev raporu ve içerik dosyası doğrulama |
+| `js/systems/circuit.js` | Doğru akım devre çözücü: Ohm kanunu, seri/paralel, LED (sabit gerilim düşümü), anahtar, kısa devre, güç |
+| `js/systems/spacecraft.js` | CubeSat yerleşimi, kütle merkezi, hacim, enerji, maliyet; görev kuralı kontrolleri ve tasarım puanı |
 | `js/systems/center.js` | Harita modeli: binaların açık/kilitli durumu ve aktif görevin binası (`data/center-map.json`) |
 | `js/render/renderer-2d.js` | Canvas çizici; 3D çizici aynı arayüzü uygulayacak |
 | `js/ui/main-menu.js` | Ana menü ve yeni kariyer formu (`#/`) |
@@ -53,6 +55,11 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `js/ui/missions-list.js` | Görev listesi ve yarıda kalan görev kartı (`#/bolum/missions`) |
 | `js/ui/mission-screen.js` | Görev ekranı: brifing, aşamalar, rapor (`#/gorev/:id`) |
 | `js/ui/tasks/task-views.js` | Alıştırma ekranları: sıralama, sayısal, tablodan satır seçme, çoktan seçmeli |
+| `js/ui/labs-overview.js` | Laboratuvar Kompleksi (`#/bolum/laboratories`, `data/labs.json`) |
+| `js/ui/electronics-lab.js` | Serbest elektronik laboratuvarı (`#/lab/elektronik`) |
+| `js/ui/designer-screen.js` | Serbest uzay aracı tasarımı ve hangara kaydetme (`#/bolum/engineering`) |
+| `js/ui/components/circuit-board.js` | Devre tahtası: SVG şema, akım animasyonu, eleman kartları |
+| `js/ui/components/spacecraft-designer.js` | Tasarım bileşeni: parça kataloğu, yan görünüm çizimi, iç yığın, ölçümler, kontroller |
 | `js/ui/profile.js` | Araştırmacı profili: kimlik, istatistik, unvanlar, rozetler, görev geçmişi (`#/profil`) |
 | `js/ui/components/toast.js` | Bildirimler: görev tamamlandı, seviye atlandı, yeni rozet |
 | `js/ui/components/identity.js` | Baş harfler ve araştırmacı kimlik numarası |
@@ -71,6 +78,9 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `#/profil` | Araştırmacı profili |
 | `#/bolum/missions` | Görev listesi |
 | `#/gorev/m01` … | Görev ekranı |
+| `#/bolum/laboratories` | Laboratuvar Kompleksi |
+| `#/lab/elektronik` | Elektronik laboratuvarı |
+| `#/bolum/engineering` | Uzay aracı tasarımı ve hangar |
 | `#/bolum/missions` … `#/bolum/exploration` | Bölüm ekranları |
 | `#/sistem` | Geliştirici kontrolleri |
 
@@ -124,7 +134,7 @@ Görevler kod yazmadan, JSON dosyalarıyla eklenir.
 | `speaker` | Görevi anlatan karakter (ad, görev) |
 | `briefing` | Brifing mesajı (paragraflar) ve görev hedefleri |
 | `stages.design` / `simulation` / `diagnostics` / `optimization` | Her aşamanın giriş metni (`intro`) ve alıştırmaları (`tasks`). Olmayan aşama atlanır. |
-| `scoring.weights` | Kriter ağırlıkları (teknik, enerji, maliyet, tasarım, gereksinimler). 0 olan kriter bu görevde değerlendirilmez. |
+| `scoring.weights` | Kriter ağırlıkları (teknik, enerji, maliyet, tasarım, gereksinimler); toplamları 1 olmalı. 0 olan kriter bu görevde değerlendirilmez. |
 | `scoring.sources` | Her kriterin puanını hangi alıştırmaların belirlediği |
 | `debrief` | Görev sonunda direktörün değerlendirmesi |
 
@@ -136,5 +146,17 @@ Alıştırma türleri:
 | `numeric` | `questions[]`: `prompt`, `answer`, `unit`, `tolerance` | İlk denemede tam, ikinci denemede yarım puan |
 | `select-row` | `columns`, `rows`, `faultyIndex` | Her yanlış seçim −35 |
 | `choice` | `options`, `correctIndex` (veya `"graded": false`) | İlk deneme 100, ikinci 50 |
+| `circuit` | `voltage`, `elements` (`locked`: kaldırılamaz), `resistorOptions`, `goal` (mA aralıkları) | İdeal aralık 100, kabul aralığı 85; her başarısız test −20 |
+| `design` | `bodyId`, `allowedParts`, `constraints` (kütle, kütle merkezi, bütçe, gerekli kategoriler), `initialStack` | Birden çok kritere puan verir; kaynaklarda `"görev-id.kriter"` yazılır |
 
 Her alıştırmaya isteğe bağlı olarak `hint` (ipucu, −15 puan) ve `explanation` (çözüldükten sonra gösterilen açıklama) eklenebilir.
+
+## Eğitim modelleri (sadeleştirmeler)
+
+| Konu | Oyundaki model | Gerçekte |
+|---|---|---|
+| LED | Sabit ileri gerilim düşümü (kırmızı 2,0 V, yeşil 2,2 V, mavi 3,0 V), en fazla 20 mA | Gerilim akıma göre biraz değişir |
+| Pil | İç direnç yok; kısa devrede 0,1 Ω kablo direnci varsayılır | Pilin iç direnci akımı sınırlar ve gerilimi düşürür |
+| CubeSat yerleşimi | İç parçalar alttan üste dizilir; kütle merkezi yalnızca dikey eksende hesaplanır | Üç eksende hesaplanır, parçalar farklı konumlara bağlanabilir |
+| Kütle sınırı | Görev kuralı: 1U başına 1,33 kg | Standartlar sürüme göre farklı sınırlar verir |
+| Enerji | Güneşte anlık üretim / tüketim karşılaştırması | Yörünge boyunca güneş ve gölge süreleri hesaba katılır (Aşama 8) |

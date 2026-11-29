@@ -1,5 +1,105 @@
 /* =========================================================
-   laboratory.css — Laboratuvar ekranları (elektronik, sensör,
-   yazılım, fizik, malzeme) stilleri.
-   Aşama 6'da doldurulacak.
+   laboratory.css — Laboratuvar Kompleksi ve elektronik
+   laboratuvarı (devre tahtası) stilleri.
+   Bölümler: 1) Laboratuvar listesi  2) Laboratuvar düzeni
+             3) Devre şeması  4) Devre kontrolleri  5) Görev içi devre
    ========================================================= */
+
+/* ---------- 1) Laboratuvar listesi ---------- */
+.labs-intro { margin: -8px 0 16px; }
+.lab-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--gap); }
+.lab-card {
+  display: flex; gap: 14px; padding: 18px; border-radius: var(--radius);
+  background: var(--color-navy-800); border: 1px solid var(--color-accent-dim);
+}
+.lab-card.is-planned { border-color: var(--color-navy-700); opacity: .65; }
+.lab-card.is-planned .tile-icon { color: var(--color-gray-500); }
+.lab-body h3 { margin: 0 0 6px; }
+.lab-body p { margin: 0 0 6px; font-size: 14px; color: var(--color-gray-300); }
+.lab-body .chip-list { margin: 8px 0 12px; }
+
+/* ---------- 2) Laboratuvar düzeni ---------- */
+.lab-layout { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr); gap: var(--gap); align-items: start; }
+.lab-layout .panel { margin: 0; }
+.lab-side { display: grid; gap: var(--gap); }
+.formula-list { margin: 0; display: grid; gap: 8px; }
+.formula-list div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.formula-list dt { color: var(--color-gray-500); }
+.formula-list dd { margin: 0; color: var(--color-white); }
+.experiment-list { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; color: var(--color-gray-300); }
+
+/* ---------- 3) Devre şeması ---------- */
+.board-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 12px; }
+.inline-label { display: inline-flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--color-gray-300); }
+select {
+  font: inherit; font-size: 14px; color: var(--color-white);
+  background: var(--color-navy-900); border: 1px solid var(--color-navy-700); border-radius: var(--radius);
+  padding: 6px 8px;
+}
+select:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.palette-count { font-family: var(--font-mono); font-size: 12px; }
+.btn-small { padding: 5px 10px; font-size: 13px; }
+.board-schematic { background: #08101c; border: 1px solid var(--color-navy-700); border-radius: var(--radius); }
+.schematic { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+.sch-wire { stroke: #6b778a; stroke-width: 2.5; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.sch-symbol { stroke: var(--color-white); stroke-width: 2.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.sch-thin { stroke-width: 1.5; }
+.sch-symbol.is-burnt { stroke: #6b778a; }
+.sch-burnt { stroke: var(--color-fail); stroke-width: 3; }
+.sch-node { fill: var(--color-white); }
+.sch-plate { stroke: var(--color-white); stroke-width: 3; }
+.sch-plate-short { stroke-width: 6; }
+.sch-plus { fill: var(--color-warn); font-size: 16px; font-weight: 700; }
+.sch-label { fill: var(--color-gray-300); font-size: 13px; }
+.sch-value { fill: var(--color-accent); font-size: 12px; font-family: var(--font-mono); }
+.sch-element.is-warning .sch-label { fill: var(--color-warn); }
+.led-glow { filter: blur(6px); transition: opacity .3s; }
+.led-glow.is-flicker { animation: led-flicker .4s infinite alternate; }
+@keyframes led-flicker { from { opacity: 1; } to { opacity: .6; } }
+.sch-flow { fill: none; stroke: #7fb2ff; stroke-width: 3; stroke-dasharray: 2 16; stroke-linecap: round; animation: sch-flow linear infinite; }
+.sch-flow.is-short { stroke: var(--color-fail); }
+@keyframes sch-flow { to { stroke-dashoffset: -36; } }
+.sch-meter circle { fill: #08101c; stroke: var(--color-gray-300); stroke-width: 2; }
+.sch-meter text { fill: var(--color-white); font-size: 14px; font-weight: 600; }
+.sch-meter .sch-value { fill: var(--color-accent); font-size: 13px; font-weight: 400; }
+
+/* ---------- 4) Devre kontrolleri ---------- */
+.board-status {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 20px;
+  margin-top: 12px; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--color-navy-900); border-left: 3px solid var(--color-ok);
+}
+.board-status.status-open, .board-status.status-no-flow { border-left-color: var(--color-gray-500); }
+.board-status.status-short { border-left-color: var(--color-fail); background: #e055551a; }
+.board-status-label { font-weight: 600; color: var(--color-white); }
+.board-metrics { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; }
+.board-metrics dt { font-size: 12px; color: var(--color-gray-500); }
+.board-metrics dd { margin: 2px 0 0; color: var(--color-white); }
+.board-warnings { margin: 10px 0 0; padding: 10px 14px 10px 32px; border-radius: var(--radius); background: #e0a83a1a; color: var(--color-warn); font-size: 14px; }
+.el-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.el-card { padding: 12px; border-radius: var(--radius); background: var(--color-navy-900); border: 1px solid var(--color-navy-700); }
+.el-card.is-warning { border-color: var(--color-warn); }
+.el-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.el-head strong { color: var(--color-white); font-size: 14px; flex: 1; }
+.el-index { color: var(--color-gray-500); font-size: 12px; }
+.el-tools { display: inline-flex; gap: 4px; }
+.el-tools .icon-btn { width: 28px; height: 28px; }
+.el-control { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.el-readout { margin: 0; display: grid; gap: 3px; font-size: 12px; }
+.el-readout div { display: flex; justify-content: space-between; gap: 8px; }
+.el-readout dt { color: var(--color-gray-500); }
+.el-readout dd { margin: 0; color: var(--color-gray-300); }
+.led-state.is-normal { color: var(--color-ok); }
+.led-state.is-bright { color: var(--color-warn); }
+.led-state.is-burnt { color: var(--color-fail); }
+.circuit-board.is-locked .board-schematic { border-color: var(--color-ok); }
+
+/* ---------- 5) Görev içi devre ---------- */
+.task-goal { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--color-gray-300); background: var(--color-navy-800); padding: 10px 12px; border-radius: var(--radius); margin: 0 0 12px; }
+.task-goal .icon { width: 16px; height: 16px; color: var(--color-accent); margin-top: 2px; }
+.task-goal strong { color: var(--color-white); }
+
+@media (max-width: 860px) {
+  .lab-layout { grid-template-columns: 1fr; }
+}

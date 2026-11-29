@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "missionId": "m02",
+  "speaker": { "name": "Dr. Kaan Erdem", "role": "Elektronik Laboratuvarı Şefi" },
+  "briefing": {
+    "message": [
+      "Laboratuvar Kompleksi'ne hoş geldin. Bir uydunun bilgisayarı, sensörleri, telsizi… hepsi elektrikle çalışır. Elektriği anlamayan bir araştırmacı uydu tasarlayamaz.",
+      "Bugün uydumuzun durum ışığı için küçük bir devre kuracaksın: bir pil, bir direnç ve bir LED. Kolay görünür ama yanlış direnç seçersen LED ya hiç yanmaz ya da yanıp kül olur."
+    ],
+    "objectives": [
+      "LED'i güvenli akımda yakan direnci seç",
+      "Ohm kanunuyla akım, direnç ve güç hesapla",
+      "Çalışmayan bir devrede arızalı elemanı ölçümlerden bul",
+      "Devreyi pil ömrünü uzatacak şekilde iyileştir"
+    ]
+  },
+  "stages": {
+    "design": {
+      "intro": "Devre tahtasında 9 V'luk bir pil, bir direnç ve kırmızı bir LED var. Kırmızı LED'in üzerinde yaklaşık 2 V düşer ve en fazla 20 mA akıma dayanır.",
+      "tasks": [
+        {
+          "id": "led-circuit",
+          "type": "circuit",
+          "title": "Durum ışığı devresi",
+          "prompt": "Direnç değerini seç ve devreyi test et. Şemadaki ampermetre akımı gösterir.",
+          "voltage": 9,
+          "elements": [
+            { "type": "resistor", "ohms": 100, "locked": true },
+            { "type": "led", "color": "red", "locked": true }
+          ],
+          "palette": [],
+          "resistorOptions": [100, 220, 330, 470, 680, 1000, 2200],
+          "goal": { "ledCurrentMinMa": 10, "ledCurrentMaxMa": 20, "idealMinMa": 12, "idealMaxMa": 18 },
+          "hint": "Gereken direnç: R = (V − V_LED) / I. Burada V = 9 V, V_LED ≈ 2 V; 15 mA = 0,015 A.",
+          "explanation": "R = (9 − 2) / 0,015 ≈ 467 Ω. En yakın standart değer 470 Ω'dur ve akım yaklaşık 14,9 mA olur. Direnç, LED'in üzerinde düşmeyen 7 V'u üstlenir ve akımı sınırlar; o olmasaydı akım kontrolsüzce artardı."
+        }
+      ]
+    },
+    "simulation": {
+      "intro": "Ohm kanunu konsolu: devreleri kurmadan önce hesapla. V = I × R ve P = V × I formüllerini kullan.",
+      "tasks": [
+        {
+          "id": "ohm-console",
+          "type": "numeric",
+          "title": "Ohm kanunu konsolu",
+          "questions": [
+            {
+              "id": "q-current",
+              "prompt": "9 V'luk bir pile 450 Ω'luk bir direnç bağlanıyor. Devreden geçen akım kaç miliamperdir (mA)?",
+              "unit": "mA",
+              "answer": 20,
+              "tolerance": 0.01,
+              "hint": "I = V / R, sonra amperi miliampere çevir (1 A = 1000 mA).",
+              "explanation": "I = 9 / 450 = 0,02 A = 20 mA"
+            },
+            {
+              "id": "q-resistance",
+              "prompt": "5 V'luk bir kaynaktan 0,02 A akım çekmek istiyoruz. Kaç ohm'luk direnç gerekir?",
+              "unit": "Ω",
+              "answer": 250,
+              "tolerance": 0,
+              "hint": "R = V / I",
+              "explanation": "R = 5 / 0,02 = 250 Ω"
+            },
+            {
+              "id": "q-series",
+              "prompt": "100 Ω ve 220 Ω'luk iki direnç seri bağlanıyor. Eşdeğer direnç kaç ohm'dur?",
+              "unit": "Ω",
+              "answer": 320,
+              "tolerance": 0,
+              "hint": "Seri bağlantıda dirençler toplanır.",
+              "explanation": "100 + 220 = 320 Ω"
+            },
+            {
+              "id": "q-parallel",
+              "prompt": "100 Ω'luk iki direnç paralel bağlanıyor. Eşdeğer direnç kaç ohm'dur?",
+              "unit": "Ω",
+              "answer": 50,
+              "tolerance": 0,
+              "hint": "1/R = 1/R₁ + 1/R₂",
+              "explanation": "1/R = 1/100 + 1/100 = 2/100 → R = 50 Ω. Akım iki yola bölündüğü için eşdeğer direnç azalır."
+            },
+            {
+              "id": "q-power",
+              "prompt": "5 V gerilimde 0,1 A akım çeken bir cihaz kaç watt güç harcar?",
+              "unit": "W",
+              "answer": 0.5,
+              "tolerance": 0.001,
+              "hint": "P = V × I",
+              "explanation": "P = 5 × 0,1 = 0,5 W"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": {
+      "intro": "Uydudaki yedek durum ışığı yanmıyor. Teknisyen, devredeki her elemanın uçları arasındaki gerilimi ölçtü. Devre seri bağlı: pil → direnç → LED → anahtar → pil.",
+      "tasks": [
+        {
+          "id": "open-switch",
+          "type": "select-row",
+          "title": "Ölçüm tablosu",
+          "prompt": "Arızanın hangi elemanda olduğunu gösteren ölçümü seç.",
+          "columns": ["Ölçüm noktası", "Ölçülen değer"],
+          "rows": [
+            ["Pil uçları", "9,0 V"],
+            ["Direnç uçları", "0,0 V"],
+            ["LED uçları", "0,0 V"],
+            ["Anahtar uçları", "9,0 V"],
+            ["Ampermetre", "0,0 mA"]
+          ],
+          "faultyIndex": 3,
+          "hint": "Akım akmayan seri bir devrede, açık olan elemanın uçlarında pilin bütün gerilimi görülür.",
+          "explanation": "Akım sıfır olduğu için direnç ve LED üzerinde gerilim düşmüyor (V = I × R = 0). Pilin 9 V'unun tamamı anahtarın uçlarında görülüyor: anahtar açık kalmış ya da bozuk. Elektronik laboratuvarında bir anahtar ekleyip açarak bunu kendin de görebilirsin."
+        }
+      ]
+    },
+    "optimization": {
+      "intro": "Uyduda enerji çok değerlidir: güneş panelleri sınırlı, gölgede bataryadan yaşıyoruz. Durum ışığı görünür kalsın ama daha az akım çeksin.",
+      "tasks": [
+        {
+          "id": "low-power-led",
+          "type": "circuit",
+          "title": "Tasarruflu durum ışığı",
+          "prompt": "LED hâlâ görünür olmalı (en az 5 mA), ama akım 9 mA'i geçmemeli.",
+          "voltage": 9,
+          "elements": [
+            { "type": "resistor", "ohms": 470, "locked": true },
+            { "type": "led", "color": "red", "locked": true }
+          ],
+          "palette": [],
+          "resistorOptions": [220, 470, 680, 1000, 2200, 4700],
+          "goal": { "ledCurrentMinMa": 5, "ledCurrentMaxMa": 9, "idealMinMa": 6, "idealMaxMa": 8 },
+          "hint": "Akımı azaltmak için direnci büyütmen gerekir. I = (9 − 2) / R",
+          "explanation": "1 kΩ ile akım (9 − 2) / 1000 = 7 mA olur. Devrenin pilden çektiği güç 9 V × 7 mA ≈ 63 mW; 470 Ω'luk devrede bu değer yaklaşık 134 mW idi. Neredeyse yarı yarıya tasarruf!"
+        },
+        {
+          "id": "battery-life",
+          "type": "choice",
+          "title": "Pil ömrü",
+          "prompt": "Aynı pille, devrenin çektiği akımı 15 mA'den 7 mA'e düşürdük. Pil yaklaşık ne kadar dayanır?",
+          "options": [
+            "Yaklaşık yarı süre",
+            "Aynı süre",
+            "Yaklaşık iki katı süre",
+            "Yaklaşık on katı süre"
+          ],
+          "correctIndex": 2,
+          "hint": "Pilin içindeki yük miktarı sabit. Saniyede daha az yük harcarsan ne olur?",
+          "explanation": "Çalışma süresi ≈ pil kapasitesi / akım. 15 / 7 ≈ 2,1; yani pil yaklaşık iki katı dayanır. Uydu mühendisleri her cihazın akımını tek tek bu yüzden hesaplar."
+        }
+      ]
+    }
+  },
+  "scoring": {
+    "weights": { "technical": 0.30, "requirements": 0.25, "design": 0.20, "energy": 0.25, "cost": 0 },
+    "sources": {
+      "technical": ["led-circuit"],
+      "requirements": ["ohm-console"],
+      "design": ["open-switch"],
+      "energy": ["low-power-led", "battery-life"]
+    }
+  },
+  "debrief": [
+    "Harika iş! LED'i doğru dirençle korudun, ölçümlerden arızayı buldun ve devreyi enerji tasarruflu hâle getirdin.",
+    "Artık Elektronik Laboratuvarı'nda istediğin devreyi serbestçe kurabilirsin. Sıradaki görev seni Tasarım ve Mühendislik Binası'na götürüyor: ilk uydunu tasarlayacaksın."
+  ]
+}

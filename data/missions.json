@@ -27,7 +27,7 @@
       "prerequisites": ["m01"],
       "rewards": { "xp": 100, "credits": 300, "unlocks": ["tech-sensors"] },
       "mvp": true,
-      "contentPhase": 6
+      "contentFile": "./data/missions/m02.json"
     },
     {
       "id": "m03",
@@ -41,7 +41,7 @@
       "prerequisites": ["m02"],
       "rewards": { "xp": 150, "credits": 400, "unlocks": ["tech-solar-power"] },
       "mvp": true,
-      "contentPhase": 7
+      "contentFile": "./data/missions/m03.json"
     },
     {
       "id": "m04",
@@ -55,7 +55,7 @@
       "prerequisites": ["m03"],
       "rewards": { "xp": 150, "credits": 400, "unlocks": ["tech-propulsion-basic"] },
       "mvp": true,
-      "contentPhase": 7
+      "contentPhase": 8
     },
     {
       "id": "m05",

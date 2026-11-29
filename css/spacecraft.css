@@ -1,4 +1,118 @@
 /* =========================================================
    spacecraft.css — Uzay aracı tasarım ekranı ve hangar stilleri.
-   Aşama 7 ve 9'da doldurulacak.
+   Bölümler: 1) Tasarım düzeni  2) Parça kataloğu  3) Uydu çizimi
+             4) İç yığın  5) Ölçümler ve kontroller  6) Hangar
+             7) Görev içi tasarım
    ========================================================= */
+
+/* ---------- 1) Tasarım düzeni ---------- */
+.designer { display: grid; grid-template-columns: minmax(230px, 1fr) minmax(0, 1.4fr) minmax(250px, 1fr); gap: var(--gap); align-items: start; }
+.designer > section, .part-group { min-width: 0; }
+.designer h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-gray-500); font-weight: 500; }
+.designer.is-locked .designer-palette { opacity: .5; pointer-events: none; }
+
+/* ---------- 2) Parça kataloğu ---------- */
+.designer-palette { display: grid; gap: 14px; max-height: 720px; overflow-y: auto; padding-right: 4px; }
+.part-group ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+.part {
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius); min-width: 0;
+  background: var(--color-navy-900); border: 1px solid var(--color-navy-700);
+}
+.part.is-selected { border-color: var(--color-ok); }
+.part.is-locked { opacity: .45; }
+.part-swatch { width: 10px; height: 26px; border-radius: 3px; flex: none; }
+.part-info { flex: 1; min-width: 0; }
+.part-name { font-size: 13px; color: var(--color-white); }
+.part-specs { font-size: 11px; color: var(--color-gray-500); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.part-lock { color: var(--color-gray-500); display: inline-flex; flex: none; }
+.part .btn, .part .badge { flex: none; }
+.part-lock .icon { width: 16px; height: 16px; }
+
+/* ---------- 3) Uydu çizimi ---------- */
+.designer-stage { display: grid; gap: 12px; }
+.craft-svg { display: block; width: 100%; height: auto; background: #08101c; border: 1px solid var(--color-navy-700); border-radius: var(--radius); font-family: var(--font-ui); }
+.craft-empty { fill: var(--color-gray-500); font-size: 15px; }
+.craft-body { fill: #121c2c; stroke: #a9b3c2; stroke-width: 2; }
+.craft-body.is-wrapped { stroke: #c9a227; stroke-width: 3; }
+.craft-rail { fill: #2a3850; }
+.craft-tol { fill: #3fb68b22; stroke: #3fb68b66; stroke-dasharray: 4 3; }
+.craft-board { stroke: #08101c; stroke-width: 1; opacity: .9; }
+.craft-board-label { fill: #07101d; font-size: 11px; font-weight: 600; }
+.craft-overflow { fill: #e055554d; stroke: var(--color-fail); stroke-dasharray: 4 3; }
+.craft-face { fill: #2b5fae; }
+.craft-wing { fill: #1f3f75; stroke: #4d7fd1; stroke-width: 1.5; }
+.craft-cell { stroke: #4d7fd1; stroke-width: 1; }
+.craft-hinge { stroke: #6b778a; stroke-width: 2; }
+.craft-center { stroke: var(--color-gray-500); stroke-width: 1; stroke-dasharray: 5 4; }
+.craft-note { fill: var(--color-gray-500); font-size: 11px; }
+.craft-note.is-bad { fill: var(--color-fail); }
+.craft-com circle { fill: #08101c; stroke-width: 2; }
+.legend-com { fill: #08101c; stroke: var(--color-ok); stroke-width: 2; }
+.craft-com.is-ok circle { stroke: var(--color-ok); }
+.craft-com.is-ok .craft-com-fill { fill: var(--color-ok); }
+.craft-com.is-bad circle { stroke: var(--color-fail); }
+.craft-com.is-bad .craft-com-fill { fill: var(--color-fail); }
+
+/* ---------- 4) İç yığın ---------- */
+.stack-title { margin-top: 4px !important; }
+.stack-title .muted { text-transform: none; letter-spacing: 0; }
+.stack-list { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; }
+.stack-item {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: var(--radius);
+  background: var(--color-navy-900); border: 1px solid var(--color-navy-700); font-size: 13px;
+}
+.stack-item .part-swatch { height: 18px; width: 8px; }
+.stack-name { flex: 1; color: var(--color-gray-300); }
+.stack-pos { font-size: 11px; }
+.stack-item .icon-btn { width: 26px; height: 26px; }
+
+/* ---------- 5) Ölçümler ve kontroller ---------- */
+.craft-metrics { margin: 0 0 14px; display: grid; gap: 10px; }
+.craft-metrics > div { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+.craft-metrics dt { font-size: 12px; color: var(--color-gray-500); }
+.craft-metrics dd { margin: 0; font-size: 13px; color: var(--color-white); text-align: right; }
+.craft-metrics .bar { grid-column: 1 / -1; margin: 2px 0 0; }
+.bar.is-bad .bar-fill { background: var(--color-fail); }
+.check-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.check-row {
+  display: grid; grid-template-columns: 20px 1fr; gap: 2px 8px; align-items: start;
+  padding: 8px 10px; border-radius: var(--radius); background: var(--color-navy-900); font-size: 13px;
+}
+.check-icon { grid-row: span 2; display: inline-flex; width: 18px; height: 18px; align-items: center; justify-content: center; font-size: 12px; }
+.check-icon .icon { width: 16px; height: 16px; }
+.check-row.is-ok .check-icon { color: var(--color-ok); }
+.check-row.is-bad { background: #e0555514; }
+.check-row.is-bad .check-icon { color: var(--color-fail); }
+.check-label { color: var(--color-gray-300); }
+.check-detail { font-size: 11px; color: var(--color-gray-500); }
+
+/* ---------- 6) Hangar ---------- */
+.save-form label { margin-top: 0; }
+.save-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.save-row input { flex: 1; min-width: 200px; }
+.hangar-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.hangar-item {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius); background: var(--color-navy-900); border: 1px solid var(--color-navy-700);
+}
+.hangar-name { color: var(--color-white); }
+.hangar-meta { font-size: 12px; }
+
+/* ---------- 7) Görev içi tasarım ---------- */
+.task-rules { background: var(--color-navy-800); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+.task-rules h4 { margin: 0 0 8px; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--color-gray-500); font-weight: 500; }
+.task-rules ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.task-rules li { display: flex; gap: 8px; align-items: flex-start; }
+.task-rules .icon { width: 15px; height: 15px; color: var(--color-accent); margin-top: 3px; }
+.task-rules strong { color: var(--color-white); }
+.criteria-mini { list-style: none; padding: 0; margin: 10px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; }
+.criteria-mini li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; padding: 6px 10px; background: var(--color-navy-900); border-radius: var(--radius); }
+
+@media (max-width: 1100px) {
+  .designer { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.5fr); }
+  .designer-metrics { grid-column: 1 / -1; }
+}
+@media (max-width: 760px) {
+  .designer { grid-template-columns: 1fr; }
+  .designer-palette { max-height: 360px; }
+}

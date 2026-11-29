@@ -44,7 +44,7 @@ export function initCenterNav(navElement, context) {
         href,
         label: section.title,
         icon: ICONS[section.icon],
-        active: path === href.slice(1),
+        active: path === href.slice(1) || (section.id === "laboratories" && path.startsWith("/lab/")),
         locked,
         title: "Bu bölüm henüz kilitli",
       });

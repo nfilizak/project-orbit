@@ -256,6 +256,7 @@ export function createMissionScreen({ id }) {
     for (const task of getStageTasks(content, stageId)) {
       const slot = root.querySelector(`[data-slot="${CSS.escape(task.id)}"]`);
       const view = renderTask(slot, task, {
+        context,
         saved: progress.results[task.id] ?? null,
         onDone: (result) => {
           saveTaskResult(task, result);

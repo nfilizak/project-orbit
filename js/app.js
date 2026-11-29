@@ -24,8 +24,11 @@ import { createProfileScreen } from "./ui/profile.js";
 import { initToasts } from "./ui/components/toast.js";
 import { createMissionsListScreen } from "./ui/missions-list.js";
 import { createMissionScreen } from "./ui/mission-screen.js";
+import { createLabsOverviewScreen } from "./ui/labs-overview.js";
+import { createElectronicsLabScreen } from "./ui/electronics-lab.js";
+import { createDesignerScreen } from "./ui/designer-screen.js";
 
-export const APP_VERSION = "0.5.0"; // Aşama 5
+export const APP_VERSION = "0.7.0"; // Aşama 6 ve 7
 
 async function boot() {
   const root = document.getElementById("app");
@@ -45,6 +48,9 @@ async function boot() {
     registerRoute("/profil", createProfileScreen);
     // Gerçek ekranı olan bölümler genel "/bolum/:id" kalıbından ÖNCE kaydedilir.
     registerRoute("/bolum/missions", createMissionsListScreen);
+    registerRoute("/bolum/laboratories", createLabsOverviewScreen);
+    registerRoute("/bolum/engineering", createDesignerScreen);
+    registerRoute("/lab/elektronik", createElectronicsLabScreen);
     registerRoute("/bolum/:id", createSectionPreviewScreen);
     registerRoute("/gorev/:id", createMissionScreen);
     registerRoute("/sistem", createSystemCheckScreen);

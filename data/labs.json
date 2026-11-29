@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "note": "Laboratuvar Kompleksi'ndeki laboratuvarlar. route: açık laboratuvarın adresi; phase: henüz hazır olmayanların geleceği aşama.",
+  "labs": [
+    {
+      "id": "electronics",
+      "title": "Elektronik Laboratuvarı",
+      "description": "Pil, direnç, LED ve anahtarlarla devre kur. Ohm kanununu, seri ve paralel bağlantıyı, elektriksel gücü deneyerek öğren.",
+      "topics": ["Ohm kanunu", "Seri ve paralel devreler", "Elektriksel güç", "Kısa devre"],
+      "icon": "laboratories",
+      "route": "#/lab/elektronik"
+    },
+    {
+      "id": "sensors",
+      "title": "Sensör Laboratuvarı",
+      "description": "Sıcaklık, ışık ve manyetik alan sensörlerini kalibre et; ölçüm hatalarını bul.",
+      "topics": ["Ölçüm ve kalibrasyon", "Sensör verisi", "Hata payı"],
+      "icon": "research",
+      "phase": 8
+    },
+    {
+      "id": "physics",
+      "title": "Fizik Laboratuvarı",
+      "description": "Fırlatma, sürükleme ve yörünge deneyleri; Newton yasalarını simülasyonla test et.",
+      "topics": ["Newton yasaları", "Momentum", "Roket denklemi", "Yörünge hızı"],
+      "icon": "exploration",
+      "phase": 8
+    },
+    {
+      "id": "software",
+      "title": "Yazılım Laboratuvarı",
+      "description": "Uydu için basit kontrol algoritmaları yaz: telemetriyi oku, arızayı tespit et, karar ver.",
+      "topics": ["Algoritmalar", "Koşullu kararlar", "Arıza tespiti"],
+      "icon": "dashboard",
+      "phase": 10
+    },
+    {
+      "id": "materials",
+      "title": "Malzeme Bilimi Laboratuvarı",
+      "description": "Alüminyum, kompozit ve yalıtım malzemelerini ısı ve dayanım testlerine sok.",
+      "topics": ["Malzeme özellikleri", "Isı transferi", "Dayanım"],
+      "icon": "hangar",
+      "phase": 10
+    }
+  ]
+}

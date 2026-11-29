@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Araştırma merkezinin altı ana bölümü. unlockAfter: bu görev tamamlanınca bölüm açılır (null = baştan açık). phase: geliştirileceği aşama.",
+  "note": "Araştırma merkezinin altı ana bölümü. unlockAfter: bu görev tamamlanınca bölüm açılır (null = baştan açık). phase: geliştirileceği aşama. ready: bölümün gerçek ekranı hazır.",
   "sections": [
     {
       "id": "missions",
@@ -8,29 +8,48 @@
       "codeName": "Missions",
       "icon": "missions",
       "description": "Kampanya görevlerini oyna: brifing, tasarım, simülasyon, arıza tespiti ve optimizasyon.",
-      "features": ["Hikâyeli kampanya görevleri", "Teknik görevler", "Test görevleri", "İleri mühendislik görevleri"],
+      "features": [
+        "Hikâyeli kampanya görevleri",
+        "Teknik görevler",
+        "Test görevleri",
+        "İleri mühendislik görevleri"
+      ],
       "phase": 5,
-      "unlockAfter": null
+      "unlockAfter": null,
+      "ready": true
     },
     {
       "id": "laboratories",
       "title": "Laboratuvarlar",
       "codeName": "Laboratories",
       "icon": "laboratories",
-      "description": "Devre kur, sensör bağla, algoritma yaz, fizik ve malzeme deneyleri yap.",
-      "features": ["Elektronik devre laboratuvarı", "Sensör laboratuvarı", "Yazılım laboratuvarı", "Fizik laboratuvarı", "Malzeme bilimi laboratuvarı"],
+      "description": "Elektronik laboratuvarında devre kur ve ölç; diğer laboratuvarlar sırayla açılacak.",
+      "features": [
+        "Elektronik devre laboratuvarı",
+        "Sensör laboratuvarı",
+        "Yazılım laboratuvarı",
+        "Fizik laboratuvarı",
+        "Malzeme bilimi laboratuvarı"
+      ],
       "phase": 6,
-      "unlockAfter": "m01"
+      "unlockAfter": "m01",
+      "ready": true
     },
     {
       "id": "engineering",
       "title": "Mühendislik",
       "codeName": "Engineering",
       "icon": "engineering",
-      "description": "Uzay aracını tasarla: gövde, aerodinamik, kütle ve denge.",
-      "features": ["Uzay aracı tasarımı", "Gövde geometrisi", "Aerodinamik", "Kütle ve denge hesapları"],
+      "description": "CubeSat tasarla: gövde, iç yerleşim, kütle, kütle merkezi, enerji ve maliyet. Tasarımları hangara kaydet.",
+      "features": [
+        "Uzay aracı tasarımı",
+        "Gövde geometrisi",
+        "Aerodinamik",
+        "Kütle ve denge hesapları"
+      ],
       "phase": 7,
-      "unlockAfter": "m02"
+      "unlockAfter": "m02",
+      "ready": true
     },
     {
       "id": "research",
@@ -38,7 +57,12 @@
       "codeName": "Research",
       "icon": "research",
       "description": "Kredi harcayarak yeni teknolojileri, bileşenleri ve malzemeleri aç.",
-      "features": ["Teknoloji ağacı", "Yeni bileşenler", "Geliştirilmiş malzemeler", "Yeni mühendislik sistemleri"],
+      "features": [
+        "Teknoloji ağacı",
+        "Yeni bileşenler",
+        "Geliştirilmiş malzemeler",
+        "Yeni mühendislik sistemleri"
+      ],
       "phase": 9,
       "unlockAfter": "m02"
     },
@@ -48,7 +72,12 @@
       "codeName": "Hangar",
       "icon": "hangar",
       "description": "Tasarladığın araçları sakla, parçaları yönet ve testleri çalıştır.",
-      "features": ["Uzay aracı envanteri", "Araç tasarımı", "Parça yönetimi", "Araç testleri"],
+      "features": [
+        "Uzay aracı envanteri",
+        "Araç tasarımı",
+        "Parça yönetimi",
+        "Araç testleri"
+      ],
       "phase": 9,
       "unlockAfter": "m03"
     },
@@ -58,7 +87,13 @@
       "codeName": "Exploration",
       "icon": "exploration",
       "description": "Dünya yörüngesinden derin uzaya uzanan keşif görevleri.",
-      "features": ["Dünya yörüngesi", "Ay araştırmaları", "Mars görevleri", "Asteroit araştırmaları", "Derin uzay keşifleri"],
+      "features": [
+        "Dünya yörüngesi",
+        "Ay araştırmaları",
+        "Mars görevleri",
+        "Asteroit araştırmaları",
+        "Derin uzay keşifleri"
+      ],
       "phase": 10,
       "unlockAfter": "m05"
     }

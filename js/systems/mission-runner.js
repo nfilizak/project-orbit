@@ -10,6 +10,9 @@
  * hesaplar. Ekrana çizmez, durumu değiştirmez.
  *
  * Alıştırma sonuçlarının biçimi: { "process-order": { score: 80, graded: true }, ... }
+ * Bazı alıştırmalar (ör. uzay aracı tasarımı) birden çok kritere puan verir:
+ *   { "cubesat-design": { score: 85, criteria: { technical: 100, cost: 90, ... } } }
+ * Bu durumda puan kaynağı "cubesat-design.cost" biçiminde yazılır.
  */
 
 import { MISSION_STAGES, SCORE_CRITERIA, computeMissionScore, starsForScore } from "./missions.js";
@@ -42,6 +45,14 @@ export function getGradedTasks(content) {
   return getPlayableStages(content).flatMap((id) => getStageTasks(content, id)).filter((t) => t.graded !== false);
 }
 
+/** "görev" veya "görev.kriter" biçimindeki kaynağın puanı */
+function resultScore(results, ref) {
+  const [taskId, criterion] = ref.split(".");
+  const result = results[taskId];
+  if (!result) return undefined;
+  return criterion ? result.criteria?.[criterion] : result.score;
+}
+
 /**
  * Görev raporu: kriter puanları, ağırlıklar, toplam puan ve yıldız.
  * Her kriterin puanı, ona bağlı alıştırmaların ortalamasıdır.
@@ -51,7 +62,7 @@ export function computeReport(content, results) {
   const weights = content.scoring?.weights ?? {};
   const criteria = SCORE_CRITERIA.map((criterion) => {
     const taskIds = sources[criterion.id] ?? [];
-    const scores = taskIds.map((id) => results[id]?.score).filter((s) => typeof s === "number");
+    const scores = taskIds.map((ref) => resultScore(results, ref)).filter((s) => typeof s === "number");
     const weight = weights[criterion.id] ?? criterion.weight;
     return {
       id: criterion.id,
@@ -61,6 +72,9 @@ export function computeReport(content, results) {
       applicable: weight > 0 && taskIds.length > 0,
     };
   });
+  // Rapor her zaman %100'e tamamlanmış ağırlıkları göstersin
+  const weightSum = criteria.filter((c) => c.applicable).reduce((sum, c) => sum + c.weight, 0);
+  if (weightSum > 0) for (const c of criteria) if (c.applicable) c.weight = c.weight / weightSum;
   const criterionScores = Object.fromEntries(criteria.map((c) => [c.id, c.score]));
   const customWeights = Object.fromEntries(criteria.map((c) => [c.id, c.applicable ? c.weight : 0]));
   const total = computeMissionScore(criterionScores, customWeights);
@@ -80,8 +94,11 @@ export function validateMissionContent(content, validateTask) {
       for (const p of validateTask(task)) problems.push(`${task.id}: ${p}`);
     }
   }
+  const weights = Object.values(content.scoring?.weights ?? {});
+  const sum = weights.reduce((a, b) => a + b, 0);
+  if (weights.length && Math.abs(sum - 1) > 0.001) problems.push(`kriter ağırlıklarının toplamı 1 değil (${sum.toFixed(2)})`);
   for (const [criterion, ids] of Object.entries(content.scoring?.sources ?? {})) {
-    for (const id of ids) if (!allIds.has(id)) problems.push(`${criterion} kaynağı bulunamadı: ${id}`);
+    for (const ref of ids) if (!allIds.has(ref.split(".")[0])) problems.push(`${criterion} kaynağı bulunamadı: ${ref}`);
   }
   return problems;
 }

@@ -7,6 +7,8 @@
  *   numeric     — sayısal cevaplı sorular (birim dönüşümü, hesap)
  *   select-row  — tablodaki hatalı satırı bulma
  *   choice      — çoktan seçmeli (puanlı veya puansız)
+ *   circuit     — elektronik laboratuvarında hedefe uygun devre kurma (Aşama 6)
+ *   design      — uzay aracı tasarımı, görev kurallarına göre (Aşama 7)
  *
  * Bu dosya sadece kontrol eder ve puan hesaplar; ekrana çizmez.
  * Puanlama kuralları (öğretici, cezalandırıcı değil):
@@ -16,7 +18,7 @@
  */
 
 export const HINT_PENALTY = 15;
-export const TASK_TYPES = ["order", "numeric", "select-row", "choice"];
+export const TASK_TYPES = ["order", "numeric", "select-row", "choice", "circuit", "design"];
 
 const clamp = (value) => Math.max(0, Math.min(100, Math.round(value)));
 
@@ -100,6 +102,26 @@ export function scoreChoice(wrongAttempts, hintUsed) {
   return clamp(base - (hintUsed ? HINT_PENALTY : 0));
 }
 
+// ---------- circuit ----------
+
+/**
+ * Devre hedefini kontrol eder.
+ * goal: { ledCurrentMinMa, ledCurrentMaxMa, idealMinMa, idealMaxMa }
+ * solution: solveCircuit() çıktısı
+ */
+export function checkCircuitGoal(goal, solution) {
+  const ma = solution.current * 1000;
+  const ledBurnt = solution.elements.some((e) => e.state === "burnt");
+  const correct = solution.status === "ok" && !ledBurnt && ma >= goal.ledCurrentMinMa && ma <= goal.ledCurrentMaxMa;
+  const ideal = correct && ma >= (goal.idealMinMa ?? goal.ledCurrentMinMa) && ma <= (goal.idealMaxMa ?? goal.ledCurrentMaxMa);
+  return { correct, ideal, currentMa: ma, ledBurnt };
+}
+
+/** Devre puanı: ideal aralık 100, kabul aralığı 85; her başarısız test −20 */
+export function scoreCircuit(failedTests, hintUsed, ideal) {
+  return clamp((ideal ? 100 : 85) - failedTests * 20 - (hintUsed ? HINT_PENALTY : 0));
+}
+
 /** İçerik dosyasındaki bir alıştırmanın yapısı geçerli mi? (sistem kontrolü için) */
 export function validateTask(task) {
   const problems = [];
@@ -118,5 +140,16 @@ export function validateTask(task) {
   }
   if (task.type === "select-row" && !(task.faultyIndex >= 0 && task.faultyIndex < (task.rows?.length ?? 0))) problems.push("faultyIndex geçersiz");
   if (task.type === "choice" && task.graded !== false && !(task.correctIndex >= 0 && task.correctIndex < (task.options?.length ?? 0))) problems.push("correctIndex geçersiz");
+  if (task.type === "circuit") {
+    const g = task.goal ?? {};
+    if (!(g.ledCurrentMinMa < g.ledCurrentMaxMa)) problems.push("goal akım aralığı geçersiz");
+    if (!task.voltage) problems.push("voltage yok");
+    if (!task.elements?.length) problems.push("elements yok");
+  }
+  if (task.type === "design") {
+    if (!task.constraints) problems.push("constraints yok");
+    if (!task.bodyId) problems.push("bodyId yok");
+    if (!task.allowedParts?.length) problems.push("allowedParts yok");
+  }
   return problems;
 }

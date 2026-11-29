@@ -25,6 +25,9 @@ import { computePlayerStats } from "../core/progression.js";
 import { loadMissionContent } from "../core/data-loader.js";
 import { parseNumber, scoreOrder, scoreNumeric, scoreSelectRow, scoreChoice, validateTask } from "../systems/tasks.js";
 import { validateMissionContent, computeReport, getGradedTasks } from "../systems/mission-runner.js";
+import { solveCircuit, requiredResistor } from "../systems/circuit.js";
+import { checkCircuitGoal } from "../systems/tasks.js";
+import { summarizeDesign, checkDesign } from "../systems/spacecraft.js";
 import { createDefaultState } from "../core/game-state.js";
 
 /** Yaklaşık eşitlik (ondalıklı sayılar için). */
@@ -303,6 +306,72 @@ function buildChecks(data, contents = []) {
         const r2 = computeReport(entry.content, half);
         const ok = r1.total === 100 && r1.stars === 3 && r2.total === 50 && r2.stars === 1;
         return { ok, detail: `${entry.mission.id}: hepsi 100 → ${r1.total} (${r1.stars}★), hepsi 50 → ${r2.total} (${r2.stars}★); ${r1.criteria.length} kriter` };
+      },
+    },
+    {
+      name: "Devre çözücü (Ohm kanunu)",
+      run: () => {
+        const led = { type: "led", color: "red" };
+        const s470 = solveCircuit({ voltage: 9, elements: [{ type: "resistor", ohms: 470 }, led] });
+        const s220 = solveCircuit({ voltage: 9, elements: [{ type: "resistor", ohms: 220 }, led] });
+        const open = solveCircuit({ voltage: 9, elements: [{ type: "switch", closed: false }, { type: "resistor", ohms: 470 }, led] });
+        const short = solveCircuit({ voltage: 9, elements: [] });
+        const par = solveCircuit({ voltage: 5, elements: [{ type: "parallel", ohms: [100, 100] }] });
+        const ok =
+          near(s470.current, 7 / 470) && s470.elements[1].state === "normal" &&
+          s220.elements[1].state === "burnt" &&
+          open.status === "open" && open.elements[0].voltage === 9 &&
+          short.status === "short" && near(par.current, 0.1) &&
+          Math.round(requiredResistor(9, "red", 0.015)) === 467;
+        return { ok, detail: `9 V + 470 Ω + LED → ${(s470.current * 1000).toFixed(1)} mA; 220 Ω → LED yanar; açık anahtarda 9 V` };
+      },
+    },
+    {
+      name: "Devre hedefi kontrolü",
+      run: () => {
+        const goal = { ledCurrentMinMa: 10, ledCurrentMaxMa: 20, idealMinMa: 12, idealMaxMa: 18 };
+        const sol = (ohms) => solveCircuit({ voltage: 9, elements: [{ type: "resistor", ohms }, { type: "led", color: "red" }] });
+        const a = checkCircuitGoal(goal, sol(470));
+        const b = checkCircuitGoal(goal, sol(680));
+        const c = checkCircuitGoal(goal, sol(330));
+        const ok = a.correct && a.ideal && b.correct && !b.ideal && !c.correct;
+        return { ok, detail: "470 Ω ideal, 680 Ω kabul, 330 Ω fazla akım" };
+      },
+    },
+    {
+      name: "Parça kataloğu (yerleşim bilgileri)",
+      run: () => {
+        const mounts = ["body", "internal", "face", "wing", "wrap"];
+        const bad = data.components.components.filter((c) =>
+          !mounts.includes(c.mount) ||
+          (c.mount === "internal" && !(c.heightCm > 0)) ||
+          (c.mount === "body" && !(c.internalHeightCm > 0 && c.unitsU > 0)));
+        return { ok: bad.length === 0, detail: bad.length ? `Eksik: ${bad.map((c) => c.id).join(", ")}` : `${data.components.components.length} parça, hepsinin yerleşimi tanımlı` };
+      },
+    },
+    {
+      name: "Uydu tasarım hesapları",
+      run: () => {
+        const catalog = data.components.components;
+        const rules = { maxMassKg: 1.33, maxComOffsetCm: 1, budget: 900, required: [{ category: "sensor", label: "Sensör" }] };
+        const low = summarizeDesign({ bodyId: "body-cubesat-1u", stack: ["payload-camera", "battery-liion-small", "obc-basic"], faces: [], wings: [], wrap: [] }, catalog);
+        const fixed = summarizeDesign({ bodyId: "body-cubesat-1u", stack: ["spacer-1cm", "spacer-1cm", "battery-liion-small", "payload-camera", "obc-basic", "sensor-temperature"], faces: [], wings: [], wrap: [] }, catalog);
+        const overflow = summarizeDesign({ bodyId: "body-cubesat-1u", stack: ["payload-camera", "payload-camera", "payload-camera", "payload-camera"], faces: [], wings: [], wrap: [] }, catalog);
+        const failIds = (sum) => checkDesign(sum, rules).filter((c) => !c.ok).map((c) => c.id);
+        const ok =
+          near(low.totalMassKg, 0.8) && failIds(low).includes("com") && failIds(low).includes("req-sensor") &&
+          failIds(fixed).length === 0 && Math.abs(fixed.comOffsetCm) < 0.2 &&
+          failIds(overflow).includes("fit");
+        return { ok, detail: `Kamera altta: sapma ${low.comOffsetCm.toFixed(2)} cm (hata); dengeli tasarım: ${fixed.comOffsetCm.toFixed(2)} cm` };
+      },
+    },
+    {
+      name: "Laboratuvar verisi",
+      run: () => {
+        const labs = data.labs.labs;
+        const bad = labs.filter((l) => !l.route && !l.phase);
+        const open = labs.filter((l) => l.route).length;
+        return { ok: labs.length === 5 && bad.length === 0, detail: `${labs.length} laboratuvar, ${open} tanesi açık` };
       },
     },
     {

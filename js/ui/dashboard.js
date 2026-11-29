@@ -117,7 +117,7 @@ function sectionTiles(state, data) {
       const unlocked = isSectionUnlocked(section, state.missions.completed, state.settings.mode);
       const requirement = section.unlockAfter ? getMissionById(missions, section.unlockAfter) : null;
       const footer = unlocked
-        ? `<span class="tile-phase">Aşama ${section.phase}</span>`
+        ? `<span class="tile-phase">${section.ready ? "Hazır" : `Aşama ${section.phase}`}</span>`
         : `<span class="tile-lock">${ICONS.lock} "${escapeHtml(requirement?.title ?? "")}" görevinden sonra</span>`;
       const tag = unlocked ? "a" : "div";
       const attrs = unlocked ? `href="#/bolum/${section.id}"` : `aria-disabled="true"`;

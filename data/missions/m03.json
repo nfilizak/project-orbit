@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "missionId": "m03",
+  "speaker": { "name": "Arda Yılmaz", "role": "Tasarım ve Mühendislik Binası Baş Mühendisi" },
+  "briefing": {
+    "message": [
+      "Tasarım ve Mühendislik Binası'na hoş geldin. Burada uydular kâğıt üzerinde doğar. Senin ilk uydun Gözlemci-1 olacak: Dünya'nın fotoğraflarını çeken 1U büyüklüğünde bir CubeSat.",
+      "Dikkat: Fırlatma sırasında roket müthiş titreşir. Kütle merkezi kaymış bir uydu bu titreşimde zorlanır, yörüngede de istenmeden döner. Parçaları nereye koyduğun, hangi parçaları seçtiğin kadar önemli."
+    ],
+    "objectives": [
+      "Gözlemci-1'i görev kurallarına uygun tasarla",
+      "Kütle ve kütle merkezi hesaplarını yap",
+      "Montaj tablosundaki imkânsız kaydı bul",
+      "Kütle ve maliyetle ilgili doğru mühendislik kararlarını ver"
+    ]
+  },
+  "stages": {
+    "design": {
+      "intro": "Montaj ekibi parçaları gövdeye rastgele dizmiş: kamera en altta, sensör yok. Tasarımı kurallara uygun hâle getir. İç parçalar alttan üste dizilir; kartları yukarı ve aşağı taşıyabilir, ara parça ekleyebilirsin.",
+      "tasks": [
+        {
+          "id": "cubesat-design",
+          "type": "design",
+          "title": "Gözlemci-1 tasarımı",
+          "prompt": "Sağdaki kontrollerin hepsi yeşil olunca tasarımı teste gönder. Kütle merkezi ne kadar ortadaysa denge puanın o kadar yüksek olur.",
+          "bodyId": "body-cubesat-1u",
+          "initialStack": ["payload-camera", "battery-liion-small", "obc-basic"],
+          "allowedParts": ["body-cubesat-1u", "spacer-1cm", "obc-basic", "battery-liion-small", "sensor-temperature", "sensor-magnetometer", "payload-camera"],
+          "constraints": {
+            "maxMassKg": 1.33,
+            "maxComOffsetCm": 1.0,
+            "budget": 900,
+            "required": [
+              { "category": "electronics", "label": "Uçuş bilgisayarı var" },
+              { "category": "power", "label": "Batarya var" },
+              { "category": "payload", "label": "Görev yükü (kamera) var" },
+              { "category": "sensor", "label": "En az bir sensör var" }
+            ]
+          },
+          "reportCriteria": ["technical", "requirements", "design", "cost"],
+          "hint": "En ağır iç parça kamera (0,25 kg). Ağır parçaları gövdenin ortasına (5 cm) yaklaştır ya da en alta bir ara parça koyup hepsini yukarı kaydır.",
+          "explanation": "Kütle merkezi, her parçanın kütlesi ile konumunun çarpımlarının toplamının, toplam kütleye bölünmesiyle bulunur. Ağır parçalar sonucu en çok etkiler; bu yüzden kamerayı ve bataryayı ortaya yaklaştırmak dengeyi hızla düzeltir. Gereksiz her parça hem kütle hem maliyet demektir."
+        }
+      ]
+    },
+    "simulation": {
+      "intro": "Kütle konsolu: tasarım ekibinin hesaplarını kontrol et.",
+      "tasks": [
+        {
+          "id": "mass-console",
+          "type": "numeric",
+          "title": "Kütle ve denge konsolu",
+          "questions": [
+            {
+              "id": "q-total",
+              "prompt": "Gövde 0,30 kg, uçuş bilgisayarı 0,10 kg, batarya 0,15 kg, kamera 0,25 kg. Toplam kütle kaç kilogramdır?",
+              "unit": "kg",
+              "answer": 0.8,
+              "tolerance": 0.001,
+              "hint": "Hepsini topla.",
+              "explanation": "0,30 + 0,10 + 0,15 + 0,25 = 0,80 kg"
+            },
+            {
+              "id": "q-com",
+              "prompt": "Bir çubuk üzerinde 0,2 kg'lık kütle 2 cm'de, 0,3 kg'lık kütle 7 cm'de duruyor. Kütle merkezi kaç cm'dedir?",
+              "unit": "cm",
+              "answer": 5,
+              "tolerance": 0.01,
+              "hint": "Kütle merkezi = (m₁·x₁ + m₂·x₂) / (m₁ + m₂)",
+              "explanation": "(0,2 × 2 + 0,3 × 7) / 0,5 = (0,4 + 2,1) / 0,5 = 5 cm. Ağır kütle tarafa daha yakın!"
+            },
+            {
+              "id": "q-shift",
+              "prompt": "Toplam kütlesi 1 kg olan bir uyduda, 0,25 kg'lık kamerayı 2 cm yukarı taşıyorsun. Kütle merkezi kaç cm kayar?",
+              "unit": "cm",
+              "answer": 0.5,
+              "tolerance": 0.001,
+              "hint": "Kayma = (taşınan kütle × taşıma mesafesi) / toplam kütle",
+              "explanation": "0,25 × 2 / 1 = 0,5 cm. Aynı mesafede 0,01 kg'lık bir sensörü taşısaydın kayma sadece 0,02 cm olurdu."
+            },
+            {
+              "id": "q-volume",
+              "prompt": "1U CubeSat'ın hacmi yaklaşık 1 litredir. 3U bir CubeSat'ın hacmi kaç litredir?",
+              "unit": "L",
+              "answer": 3,
+              "tolerance": 0,
+              "hint": "3U, üç tane 1U'nun üst üste eklenmiş hâlidir.",
+              "explanation": "3 × 1 L = 3 L"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": {
+      "intro": "Montaj ekibinin hazırladığı kütle tablosunda bir kayıt fiziksel olarak imkânsız. Bu tabloyla uydu fırlatma kızağına yüklenirse sorun çıkar.",
+      "tasks": [
+        {
+          "id": "mass-table",
+          "type": "select-row",
+          "title": "Montaj kütle tablosu (1U gövde, iç yükseklik 10 cm)",
+          "prompt": "İmkânsız olan kaydı seç.",
+          "columns": ["Parça", "Kütle", "Konum (alttan)"],
+          "rows": [
+            ["Gövde (1U)", "0,30 kg", "0–10 cm"],
+            ["Batarya", "0,15 kg", "1–3 cm"],
+            ["Uçuş bilgisayarı", "0,10 kg", "3–4,5 cm"],
+            ["Sıcaklık sensörü", "0,01 kg", "4,5–5 cm"],
+            ["Kamera", "0,25 kg", "9–12 cm"]
+          ],
+          "faultyIndex": 4,
+          "hint": "Gövdenin iç yüksekliği kaç cm? Her parça gövdenin içinde kalmalı.",
+          "explanation": "1U gövdenin iç yüksekliği 10 cm. 9–12 cm arasına yerleştirilmiş bir kamera gövdeden 2 cm dışarı taşar. CubeSat'lar standart fırlatma kızaklarına konduğu için dış ölçüleri çok sıkı denetlenir; taşan bir parça uydunun roketten hiç ayrılamamasına bile yol açabilir."
+        }
+      ]
+    },
+    "optimization": {
+      "intro": "Son olarak iki mühendislik kararı.",
+      "tasks": [
+        {
+          "id": "com-move",
+          "type": "choice",
+          "title": "Dengeyi düzeltmek",
+          "prompt": "Bir uydunun kütle merkezi fazla aşağıda. En etkili düzeltme hangisi?",
+          "options": [
+            "En hafif sensörü yukarı taşımak",
+            "En ağır parçayı merkeze doğru taşımak",
+            "Gövdeyi farklı renge boyamak",
+            "Rastgele yeni parçalar eklemek"
+          ],
+          "correctIndex": 1,
+          "hint": "Kütle konsolundaki son soruyu hatırla: kayma = kütle × mesafe / toplam kütle.",
+          "explanation": "Kütle merkezinin kayması taşınan kütleyle orantılıdır. En ağır parçayı taşımak, en az hamleyle en büyük düzeltmeyi sağlar."
+        },
+        {
+          "id": "launch-cost",
+          "type": "choice",
+          "title": "Kütle ve maliyet",
+          "prompt": "Fırlatma maliyeti neden uydunun kütlesiyle yakından ilgilidir?",
+          "options": [
+            "Roket, daha ağır yükü yörüngeye çıkarmak için daha fazla yakıt ve itki harcar",
+            "Ağır uyduları boyamak daha pahalıdır",
+            "Kütle fırlatma maliyetini hiç etkilemez",
+            "Hafif uydular yörüngede daha yavaş gider"
+          ],
+          "correctIndex": 0,
+          "hint": "Newton'un ikinci yasası: aynı ivme için daha büyük kütle, daha büyük kuvvet ister.",
+          "explanation": "Aynı ivmeyi kazandırmak için daha büyük kütle daha büyük kuvvet ister (F = m × a); bu da daha fazla yakıt demektir. Bu yüzden fırlatma hizmetleri genellikle kilogram başına fiyatlandırılır ve her gram önemlidir."
+        }
+      ]
+    }
+  },
+  "scoring": {
+    "weights": { "technical": 0.30, "requirements": 0.20, "design": 0.30, "cost": 0.20, "energy": 0 },
+    "sources": {
+      "technical": ["cubesat-design.technical", "mass-table"],
+      "requirements": ["cubesat-design.requirements", "mass-console"],
+      "design": ["cubesat-design.design", "com-move"],
+      "cost": ["cubesat-design.cost", "launch-cost"]
+    }
+  },
+  "debrief": [
+    "Gözlemci-1 tasarımı onaylandı! Kütleyi, dengeyi ve bütçeyi birlikte yönettin; mühendislikte tek doğru cevap yoktur, iyi dengelenmiş kararlar vardır.",
+    "Tasarım ve Mühendislik Binası artık serbest tasarım için açık; tasarımlarını hangara kaydedebilirsin. Sıradaki görevde Gözlemci-1'e güneş panelleri ve enerji bütçesi ekleyeceğiz."
+  ]
+}

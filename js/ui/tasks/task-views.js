@@ -8,6 +8,7 @@
  *
  *   saved  : daha önce kaydedilmiş sonuç (görev yarıda bırakılıp dönüldüyse)
  *   onDone : alıştırma bitince çağrılır → onDone({ score, value?, details? })
+ *   context: oyun verisi (tasarım alıştırması parça kataloğunu buradan alır)
  *
  * Kontrol ve puanlama systems/tasks.js'te; burada sadece etkileşim var.
  */
@@ -17,8 +18,12 @@ import {
   checkNumeric, scoreNumeric, parseNumber,
   checkSelectRow, scoreSelectRow,
   checkChoice, scoreChoice,
+  checkCircuitGoal, scoreCircuit,
   HINT_PENALTY,
 } from "../../systems/tasks.js";
+import { scoreDesign } from "../../systems/spacecraft.js";
+import { createCircuitBoard } from "../components/circuit-board.js";
+import { createSpacecraftDesigner } from "../components/spacecraft-designer.js";
 import { escapeHtml, formatNumber } from "../components/dom.js";
 import { ICONS } from "../components/icons.js";
 
@@ -396,6 +401,140 @@ function renderChoice(container, task, { saved, onDone }) {
   return { destroy() {} };
 }
 
+// ---------- Devre kurma (elektronik laboratuvarı) ----------
+
+function renderCircuit(container, task, { saved, onDone }) {
+  let failedTests = 0;
+  let hintUsed = false;
+  const goal = task.goal;
+  const goalText = `LED akımı <strong>${goal.ledCurrentMinMa}–${goal.ledCurrentMaxMa} mA</strong> arasında olmalı` +
+    (goal.idealMinMa ? ` (en iyisi ${goal.idealMinMa}–${goal.idealMaxMa} mA)` : "") + ". LED yanmamalı.";
+
+  container.innerHTML = shell(task, `
+    <p class="task-goal">${ICONS.missions}<span>${goalText}</span></p>
+    <div class="task-board"></div>
+    <div class="task-actions"><button type="button" class="btn btn-primary" data-test>Devreyi test et</button></div>`);
+  const root = container.querySelector(".task");
+
+  const startElements = saved?.circuit
+    ? saved.circuit.elements.map((e, i) => ({ ...e, locked: task.elements[i]?.locked, fixedValue: task.elements[i]?.fixedValue }))
+    : task.elements;
+  const board = createCircuitBoard(root.querySelector(".task-board"), {
+    voltage: saved?.circuit?.voltage ?? task.voltage,
+    voltageOptions: task.voltageOptions ?? null,
+    elements: startElements,
+    palette: task.palette ?? [],
+    maxElements: task.maxElements ?? 4,
+    resistorOptions: task.resistorOptions,
+    onChange: () => {
+      const fb = root.querySelector(".task-feedback");
+      if (fb && fb.classList.contains("is-wrong")) feedback(root, "");
+    },
+  });
+
+  function finish(score, currentMa) {
+    board.setLocked(true);
+    root.querySelector(".task-actions")?.remove();
+    feedback(root, `Devre çalışıyor: LED akımı ${currentMa.toFixed(1).replace(".", ",")} mA.`, "right");
+    showExplanation(root, task, score);
+  }
+
+  root.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-test]")) return;
+    const solution = board.getSolution();
+    const check = checkCircuitGoal(goal, solution);
+    const ma = check.currentMa.toFixed(1).replace(".", ",");
+    if (check.correct) {
+      const score = scoreCircuit(failedTests, hintUsed, check.ideal);
+      finish(score, check.currentMa);
+      onDone({ score, circuit: board.getCircuit(), details: { failedTests, hintUsed, currentMa: check.currentMa, ideal: check.ideal } });
+      return;
+    }
+    failedTests += 1;
+    let message;
+    if (check.ledBurnt) message = `LED yandı! Akım ${ma} mA, çok yüksek. Daha büyük bir direnç dene.`;
+    else if (solution.status === "open") message = "Devre açık, akım akmıyor.";
+    else if (solution.status === "short") message = "Kısa devre! Akımı sınırlayacak bir direnç gerekli.";
+    else if (check.currentMa < goal.ledCurrentMinMa) message = `Akım ${ma} mA: hedefin altında. LED çok sönük kalıyor; direnci küçült.`;
+    else message = `Akım ${ma} mA: hedefin üstünde. LED'in ömrü kısalır; direnci büyüt.`;
+    feedback(root, message, "wrong");
+  });
+  setupHint(root, () => (hintUsed = true));
+
+  if (saved) {
+    finish(saved.score, saved.details?.currentMa ?? board.getSolution().current * 1000);
+  }
+  return { destroy: () => board.destroy() };
+}
+
+// ---------- Uzay aracı tasarımı ----------
+
+const CRITERIA_LABELS = { technical: "Teknik", requirements: "Gereksinimler", design: "Denge (kütle merkezi)", cost: "Maliyet", energy: "Enerji" };
+
+function renderDesign(container, task, { saved, onDone, context }) {
+  let failedSubmissions = 0;
+  let hintUsed = false;
+  const rules = task.constraints;
+  const ruleItems = [
+    rules.maxMassKg ? `Toplam kütle en fazla <strong>${String(rules.maxMassKg).replace(".", ",")} kg</strong>` : null,
+    rules.maxComOffsetCm ? `Kütle merkezi, geometrik merkezden en fazla <strong>${String(rules.maxComOffsetCm).replace(".", ",")} cm</strong> uzakta` : null,
+    rules.budget ? `Bütçe en fazla <strong>${formatNumber(rules.budget)} kredi</strong>` : null,
+    ...(rules.required ?? []).map((r) => escapeHtml(r.label)),
+    rules.requirePowerBalance ? "Güneşte üretilen enerji, tüketimden az olmamalı" : null,
+  ].filter(Boolean);
+
+  container.innerHTML = shell(task, `
+    <div class="task-rules">
+      <h4>Görev kuralları</h4>
+      <ul>${ruleItems.map((r) => `<li>${ICONS.check}<span>${r}</span></li>`).join("")}</ul>
+    </div>
+    <div class="task-designer"></div>
+    <div class="task-actions"><button type="button" class="btn btn-primary" data-submit>Tasarımı teste gönder</button></div>`);
+  const root = container.querySelector(".task");
+  const catalog = context.data.components.components;
+
+  const designer = createSpacecraftDesigner(root.querySelector(".task-designer"), {
+    catalog,
+    categories: context.data.components.categories,
+    unlockedTechs: null,
+    allowedParts: task.allowedParts,
+    bodyLocked: true,
+    design: saved?.design ?? { bodyId: task.bodyId, stack: [...(task.initialStack ?? [])], faces: [], wings: [], wrap: [] },
+    constraints: rules,
+  });
+
+  function finish(result) {
+    designer.setLocked(true);
+    root.querySelector(".task-actions")?.remove();
+    const rows = Object.entries(result.criteria)
+      .filter(([k]) => task.reportCriteria?.includes(k) ?? true)
+      .map(([k, v]) => `<li><span>${CRITERIA_LABELS[k]}</span><span class="mono">${v}</span></li>`).join("");
+    feedback(root, "Tasarım tüm testlerden geçti!", "right");
+    showExplanation(root, task, result.score);
+    root.querySelector(".task-explanation").insertAdjacentHTML("beforeend", `<ul class="criteria-mini">${rows}</ul>`);
+  }
+
+  root.addEventListener("click", (event) => {
+    if (!event.target.closest("[data-submit]")) return;
+    const failed = designer.getChecks().filter((c) => c.hard && !c.ok);
+    if (failed.length) {
+      failedSubmissions += 1;
+      feedback(root, `Test başarısız: ${failed.map((c) => c.label).join(" · ")}. Sağdaki kontrollere bak ve tasarımı düzelt.`, "wrong");
+      return;
+    }
+    const criteria = scoreDesign(designer.getSummary(), rules, failedSubmissions, hintUsed);
+    const used = task.reportCriteria ?? Object.keys(criteria);
+    const score = Math.round(used.reduce((sum, k) => sum + criteria[k], 0) / used.length);
+    const result = { score, criteria, design: designer.getDesign(), details: { failedSubmissions, hintUsed } };
+    finish(result);
+    onDone(result);
+  });
+  setupHint(root, () => (hintUsed = true));
+
+  if (saved) finish(saved);
+  return { destroy: () => designer.destroy() };
+}
+
 // ---------- Dağıtıcı ----------
 
 const RENDERERS = {
@@ -403,6 +542,8 @@ const RENDERERS = {
   numeric: renderNumeric,
   "select-row": renderSelectRow,
   choice: renderChoice,
+  circuit: renderCircuit,
+  design: renderDesign,
 };
 
 export function renderTask(container, task, options) {
