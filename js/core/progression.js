@@ -41,6 +41,27 @@ export function levelProgress(level, xp) {
   return { xp, needed, ratio: Math.min(1, xp / needed) };
 }
 
+/**
+ * Oyuncu istatistikleri (profil ekranı ve rozetler için).
+ * @returns {{ completedCount, averageScore, bestScore, totalStars, threeStarCount }}
+ */
+export function computePlayerStats(state) {
+  const records = Object.values(state.missions.completed);
+  const scores = records.map((r) => r.score ?? 0);
+  return {
+    completedCount: records.length,
+    averageScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
+    bestScore: scores.length ? Math.max(...scores) : 0,
+    totalStars: records.reduce((sum, r) => sum + (r.stars ?? 0), 0),
+    threeStarCount: records.filter((r) => r.stars === 3).length,
+  };
+}
+
+/** Bir sonraki unvan ve ona ulaşmak için gereken seviye. Son unvandaysa null. */
+export function nextRank(level) {
+  return RANKS.find((rank) => rank.minLevel > level) ?? null;
+}
+
 export function rankForLevel(level) {
   let current = RANKS[0].title;
   for (const rank of RANKS) {

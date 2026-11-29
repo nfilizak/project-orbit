@@ -12,6 +12,7 @@
 
 import { loadGameData } from "./core/data-loader.js";
 import { initState } from "./core/game-state.js";
+import { setGameData, awardAchievements } from "./core/actions.js";
 import { registerRoute, startRouter } from "./navigation.js";
 import { createMainMenuScreen } from "./ui/main-menu.js";
 import { createDashboardScreen } from "./ui/dashboard.js";
@@ -19,19 +20,27 @@ import { createSectionPreviewScreen } from "./ui/section-preview.js";
 import { createSystemCheckScreen } from "./ui/system-check.js";
 import { createCenterScreen } from "./ui/center-screen.js";
 import { initCenterNav } from "./ui/center-nav.js";
+import { createProfileScreen } from "./ui/profile.js";
+import { initToasts } from "./ui/components/toast.js";
 
-export const APP_VERSION = "0.3.0"; // Aşama 3
+export const APP_VERSION = "0.4.0"; // Aşama 4
 
 async function boot() {
   const root = document.getElementById("app");
 
   try {
     const data = await loadGameData();
+    setGameData(data);
     initState();
+    // Eski kayıtlarda koşulu sağlanmış ama kaydedilmemiş rozetleri sessizce ekle
+    // (bildirimler henüz başlatılmadığı için ekranda bildirim çıkmaz).
+    awardAchievements();
+    initToasts(document.getElementById("toasts"));
 
     registerRoute("/", createMainMenuScreen);
     registerRoute("/panel", createDashboardScreen);
     registerRoute("/merkez", createCenterScreen);
+    registerRoute("/profil", createProfileScreen);
     registerRoute("/bolum/:id", createSectionPreviewScreen);
     registerRoute("/sistem", createSystemCheckScreen);
 

@@ -17,8 +17,8 @@ Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay m
 | 1 | Mimari ve proje klasörleri | Tamamlandı |
 | 2 | Ana menü ve kontrol paneli | Tamamlandı |
 | 3 | Araştırma merkezi navigasyonu | Tamamlandı |
-| 4 | Oyuncu profili ve ilerleme | Sırada |
-| 5 | Görev sistemi | — |
+| 4 | Oyuncu profili ve ilerleme | Tamamlandı |
+| 5 | Görev sistemi | Sırada |
 | 6 | Elektronik laboratuvarı | — |
 | 7 | Uzay aracı tasarım ekranı | — |
 | 8 | Fizik ve mühendislik simülasyonları | — |

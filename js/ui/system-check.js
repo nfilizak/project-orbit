@@ -20,6 +20,8 @@ import { createSimulation } from "../systems/simulation.js";
 import { computeMissionScore, isMissionUnlocked, getActiveMission, MISSION_STAGES } from "../systems/missions.js";
 import { isSectionUnlocked } from "../systems/sections.js";
 import { buildCenterModel, getActiveSectionId } from "../systems/center.js";
+import { findNewAchievements, isAchievementEarned, SUPPORTED_CONDITIONS } from "../systems/achievements.js";
+import { computePlayerStats } from "../core/progression.js";
 import { createDefaultState } from "../core/game-state.js";
 
 /** Yaklaşık eşitlik (ondalıklı sayılar için). */
@@ -222,6 +224,40 @@ function buildChecks(data) {
       },
     },
     {
+      name: "Rozet verisi tutarlı",
+      run: () => {
+        const list = data.achievements.achievements;
+        const missionIds = new Set(data.missions.missions.map((m) => m.id));
+        const ids = new Set();
+        const problems = [];
+        for (const a of list) {
+          if (ids.has(a.id)) problems.push(`tekrar: ${a.id}`);
+          ids.add(a.id);
+          if (!SUPPORTED_CONDITIONS.includes(a.condition?.type)) problems.push(`${a.id}: bilinmeyen koşul`);
+          if (a.condition?.type === "missionCompleted" && !missionIds.has(a.condition.missionId)) problems.push(`${a.id}: görev yok`);
+        }
+        return { ok: problems.length === 0, detail: problems.length ? problems.join(", ") : `${list.length} rozet, ${SUPPORTED_CONDITIONS.length} koşul türü` };
+      },
+    },
+    {
+      name: "Rozet koşulları ve istatistik",
+      run: () => {
+        const list = data.achievements.achievements;
+        const fresh = createDefaultState();
+        const sample = createDefaultState();
+        sample.missions.completed = { m01: { score: 90, stars: 3 }, m02: { score: 70, stars: 2 } };
+        const stats = computePlayerStats(sample);
+        const newOnes = findNewAchievements(list, sample).map((a) => a.id);
+        const perfect = list.find((a) => a.id === "ach-perfectionist");
+        const ok =
+          findNewAchievements(list, fresh).length === 0 &&
+          stats.completedCount === 2 && stats.averageScore === 80 && stats.totalStars === 5 &&
+          newOnes.includes("ach-first-steps") && newOnes.includes("ach-first-circuit") &&
+          isAchievementEarned(perfect, sample, stats);
+        return { ok, detail: `Örnek: 2 görev, ort. ${stats.averageScore}, ${stats.totalStars} yıldız → ${newOnes.length} rozet` };
+      },
+    },
+    {
       name: "Puanlama",
 
       run: () => {
@@ -300,10 +336,11 @@ export function createSystemCheckScreen() {
         </section>
         <section class="panel">
           <div class="panel-title"><span>Görev testi</span></div>
-          <p>Görev sistemi Aşama 5'te gelecek. O zamana kadar bölüm kilitlerini denemek için sıradaki görevi "tamamlanmış" sayabilirsin (puan 80, ödüller verilir).</p>
+          <p>Görev sistemi Aşama 5'te gelecek. O zamana kadar bölüm kilitlerini, seviye atlamayı ve rozetleri denemek için sıradaki görevi "tamamlanmış" sayabilirsin. Ödüller verilir, bildirimler görünür.</p>
           <p class="mono" id="career-readout"></p>
           <div class="form-buttons">
-            <button class="btn btn-primary" id="complete-next">Sıradaki görevi tamamla</button>
+            <button class="btn btn-primary" id="complete-next">Sıradaki görevi tamamla (80 puan)</button>
+            <button class="btn" id="complete-perfect">Tam puanla tamamla (95)</button>
             <button class="btn" id="reset-progress">İlerlemeyi sıfırla</button>
           </div>
           <p class="form-warning" id="reset-confirm" hidden>Emin misin? Tüm ilerleme silinecek. <button class="btn" id="reset-yes">Evet, sil</button></p>
@@ -311,6 +348,7 @@ export function createSystemCheckScreen() {
       `;
       container.querySelector("#career-readout").textContent = careerSummary();
       container.querySelector("#complete-next").disabled = !hasActiveCareer();
+      container.querySelector("#complete-perfect").disabled = !hasActiveCareer();
 
 
       container.querySelector("#add-xp").addEventListener("click", () => {
@@ -321,11 +359,13 @@ export function createSystemCheckScreen() {
         }, "system-check:add-xp");
       });
 
-      container.querySelector("#complete-next").addEventListener("click", () => {
+      const completeNext = (score) => {
         const missions = context.data.missions.missions;
         const next = getActiveMission(missions, getState().missions.completed);
-        if (next) completeMission(next.id, 80, missions);
-      });
+        if (next) completeMission(next.id, score, missions);
+      };
+      container.querySelector("#complete-next").addEventListener("click", () => completeNext(80));
+      container.querySelector("#complete-perfect").addEventListener("click", () => completeNext(95));
       container.querySelector("#reset-progress").addEventListener("click", () => {
         container.querySelector("#reset-confirm").hidden = false;
       });
@@ -339,8 +379,10 @@ export function createSystemCheckScreen() {
         if (readout) readout.textContent = `${state.player.xp} (seviye ${state.player.level})`;
         const career = container.querySelector("#career-readout");
         if (career) career.textContent = careerSummary();
-        const button = container.querySelector("#complete-next");
-        if (button) button.disabled = !hasActiveCareer();
+        for (const id of ["#complete-next", "#complete-perfect"]) {
+          const button = container.querySelector(id);
+          if (button) button.disabled = !hasActiveCareer();
+        }
       });
 
     },

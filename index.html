@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="./css/dashboard.css">
   <link rel="stylesheet" href="./css/laboratory.css">
   <link rel="stylesheet" href="./css/spacecraft.css">
+  <link rel="stylesheet" href="./css/profile.css">
 </head>
 <body>
   <header class="topbar">
@@ -32,6 +33,9 @@
   <main id="app" class="app" aria-live="polite">
     <p class="loading">Sistemler başlatılıyor…</p>
   </main>
+
+  <!-- Bildirimler (toast.js doldurur) -->
+  <div id="toasts" class="toast-stack" aria-live="polite"></div>
 
   <noscript>
     <p class="noscript">PROJECT ORBIT çalışmak için JavaScript gerektirir. Lütfen tarayıcınızda JavaScript'i etkinleştirin.</p>

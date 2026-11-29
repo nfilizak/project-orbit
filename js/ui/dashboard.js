@@ -31,6 +31,7 @@ import { renderCenterMap, attachMapInteractions } from "./components/center-map.
 import { navigate } from "../navigation.js";
 import { escapeHtml, formatNumber, formatPercent, formatStoryDate, formatUtcTime } from "./components/dom.js";
 import { ICONS } from "./components/icons.js";
+import { initials, researcherId } from "./components/identity.js";
 
 const MISSION_TYPE_LABELS = {
   hikaye: "Hikâye görevi",
@@ -47,22 +48,6 @@ const STATUS_LABELS = {
 };
 
 const pad2 = (n) => String(n).padStart(2, "0");
-
-function initials(name) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toLocaleUpperCase("tr-TR"))
-    .join("");
-}
-
-/** Kariyere özel, değişmeyen kimlik numarası (ad + başlangıç zamanından türetilir). */
-function researcherId(state) {
-  let hash = 0;
-  for (const char of `${state.player.name}|${state.createdAt}`) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
-  return `ORB-42-${String(hash % 10000).padStart(4, "0")}`;
-}
 
 function playerCard(state, data) {
   const { player, research } = state;
@@ -88,6 +73,7 @@ function playerCard(state, data) {
         <div><dt>Kredi</dt><dd class="mono">${formatNumber(player.credits)}</dd></div>
         <div><dt>Teknoloji</dt><dd class="mono">${research.unlocked.length} / ${data.technologies.technologies.length}</dd></div>
       </dl>
+      <a class="btn btn-ghost player-profile-link" href="#/profil">Profil ve rozetler (${Object.keys(state.achievements.unlocked).length}/${data.achievements.achievements.length}) ${ICONS.arrowRight}</a>
     </article>`;
 }
 

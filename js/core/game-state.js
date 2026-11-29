@@ -39,6 +39,9 @@ export function createDefaultState() {
     hangar: {
       spacecraft: [], // kayıtlı tasarımlar (Aşama 7+)
     },
+    achievements: {
+      unlocked: {}, // { "ach-first-steps": "2026-11-29T10:00:00Z" }
+    },
     settings: {
       mode: "campaign", // "campaign" | "sandbox"
       sound: true,

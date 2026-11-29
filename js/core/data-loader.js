@@ -17,6 +17,7 @@ const DATA_FILES = {
   technologies: "./data/technologies.json",
   sections: "./data/sections.json",
   centerMap: "./data/center-map.json",
+  achievements: "./data/achievements.json",
 };
 
 export class DataLoadError extends Error {}

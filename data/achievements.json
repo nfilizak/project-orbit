@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "note": "Başarı rozetleri. condition.type: missionCompleted (missionId), missionsCompleted (count), bestScore (min), starsTotal (min), level (min), techCount (min), credits (min).",
+  "achievements": [
+    {
+      "id": "ach-first-steps",
+      "title": "İlk Adım",
+      "description": "Araştırma merkezine katıl ve ilk görevini tamamla.",
+      "icon": "missions",
+      "condition": { "type": "missionCompleted", "missionId": "m01" }
+    },
+    {
+      "id": "ach-first-circuit",
+      "title": "Devre Ustası",
+      "description": "İlk elektronik devreni kur.",
+      "icon": "laboratories",
+      "condition": { "type": "missionCompleted", "missionId": "m02" }
+    },
+    {
+      "id": "ach-satellite-builder",
+      "title": "Uydu Yapımcısı",
+      "description": "İlk CubeSat tasarımını tamamla.",
+      "icon": "engineering",
+      "condition": { "type": "missionCompleted", "missionId": "m03" }
+    },
+    {
+      "id": "ach-power-manager",
+      "title": "Enerji Yöneticisi",
+      "description": "Bir uydunun enerji bütçesini dengele.",
+      "icon": "research",
+      "condition": { "type": "missionCompleted", "missionId": "m04" }
+    },
+    {
+      "id": "ach-orbit-reached",
+      "title": "Yörüngedeyim",
+      "description": "Uydunu alçak Dünya yörüngesine ulaştır.",
+      "icon": "exploration",
+      "condition": { "type": "missionCompleted", "missionId": "m05" }
+    },
+    {
+      "id": "ach-perfectionist",
+      "title": "Kusursuz Tasarım",
+      "description": "Herhangi bir görevi üç yıldızla (85 puan ve üzeri) tamamla.",
+      "icon": "star",
+      "condition": { "type": "bestScore", "min": 85 }
+    },
+    {
+      "id": "ach-star-collector",
+      "title": "Yıldız Avcısı",
+      "description": "Toplam 10 yıldız topla.",
+      "icon": "star",
+      "condition": { "type": "starsTotal", "min": 10 }
+    },
+    {
+      "id": "ach-rank-researcher",
+      "title": "Tam Yetkili Araştırmacı",
+      "description": "5. seviyeye ulaş ve Araştırmacı unvanını kazan.",
+      "icon": "dashboard",
+      "condition": { "type": "level", "min": 5 }
+    },
+    {
+      "id": "ach-tech-explorer",
+      "title": "Teknoloji Kaşifi",
+      "description": "4 teknolojinin kilidini aç.",
+      "icon": "research",
+      "condition": { "type": "techCount", "min": 4 }
+    },
+    {
+      "id": "ach-budget-keeper",
+      "title": "Bütçe Uzmanı",
+      "description": "Hesabında 3.000 kredi biriktir.",
+      "icon": "hangar",
+      "condition": { "type": "credits", "min": 3000 }
+    },
+    {
+      "id": "ach-campaign-complete",
+      "title": "Görev Tamamlandı",
+      "description": "Kampanyadaki 10 görevin hepsini bitir.",
+      "icon": "map",
+      "condition": { "type": "missionsCompleted", "count": 10 }
+    }
+  ]
+}

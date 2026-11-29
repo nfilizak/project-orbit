@@ -40,6 +40,15 @@ export function formatUtcTime(now = new Date()) {
   return `${timeFormatter.format(now)} UTC`;
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "short", year: "numeric" });
+
+/** ISO tarih metnini kısa Türkçe tarihe çevirir: "29 Kas 2026" */
+export function formatShortDate(isoText) {
+  if (!isoText) return "—";
+  const date = new Date(isoText);
+  return Number.isNaN(date.getTime()) ? "—" : shortDateFormatter.format(date);
+}
+
 /** 0–1 arası oranı yüzdeye çevirir: 0.42 → "%42" */
 export function formatPercent(ratio) {
   return `%${Math.round(ratio * 100)}`;

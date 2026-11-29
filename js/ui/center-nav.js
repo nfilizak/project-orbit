@@ -57,6 +57,8 @@ export function initCenterNav(navElement, context) {
         ${linkHtml({ href: "#/merkez", label: "Harita", icon: ICONS.map, active: path === "/merkez" })}
         <span class="nav-divider" aria-hidden="true"></span>
         ${sectionLinks.join("")}
+        <span class="nav-spacer" aria-hidden="true"></span>
+        ${linkHtml({ href: "#/profil", label: "Profil", icon: ICONS.user, active: path === "/profil" })}
       </div>`;
   }
 
