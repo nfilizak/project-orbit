@@ -28,10 +28,13 @@ export function createDefaultState() {
       level: 1,
       xp: 0,
       credits: 1000, // oyun içi bütçe (maliyet yönetimi için)
+      specialization: null, // ilk görevde seçilen uzmanlık alanı
     },
     missions: {
       currentId: "m01",
       completed: {}, // { "m01": { score: 87, completedAt: "..." } }
+      inProgress: null, // yarıda kalan görev: { missionId, stageId, results, startedAt }
+      lastReport: null, // son tamamlanan görevin raporu (sonuç ekranı için)
     },
     research: {
       unlocked: ["tech-basic-electronics"],

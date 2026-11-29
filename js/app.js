@@ -22,8 +22,10 @@ import { createCenterScreen } from "./ui/center-screen.js";
 import { initCenterNav } from "./ui/center-nav.js";
 import { createProfileScreen } from "./ui/profile.js";
 import { initToasts } from "./ui/components/toast.js";
+import { createMissionsListScreen } from "./ui/missions-list.js";
+import { createMissionScreen } from "./ui/mission-screen.js";
 
-export const APP_VERSION = "0.4.0"; // Aşama 4
+export const APP_VERSION = "0.5.0"; // Aşama 5
 
 async function boot() {
   const root = document.getElementById("app");
@@ -41,7 +43,10 @@ async function boot() {
     registerRoute("/panel", createDashboardScreen);
     registerRoute("/merkez", createCenterScreen);
     registerRoute("/profil", createProfileScreen);
+    // Gerçek ekranı olan bölümler genel "/bolum/:id" kalıbından ÖNCE kaydedilir.
+    registerRoute("/bolum/missions", createMissionsListScreen);
     registerRoute("/bolum/:id", createSectionPreviewScreen);
+    registerRoute("/gorev/:id", createMissionScreen);
     registerRoute("/sistem", createSystemCheckScreen);
 
     const context = { data, version: APP_VERSION };

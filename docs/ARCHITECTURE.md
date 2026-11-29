@@ -42,12 +42,17 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `js/systems/missions.js` | Görev aşamaları, kilit durumu, aktif görev seçimi, 5 kriterli puanlama |
 | `js/systems/sections.js` | Altı ana bölümün kilit mantığı (`data/sections.json`) |
 | `js/systems/achievements.js` | Başarı rozetlerinin koşul kontrolü ve ilerleme hesabı (`data/achievements.json`) |
+| `js/systems/tasks.js` | Alıştırma türlerinin kontrolü ve puanlaması; Türkçe sayı okuma ("7,67", "400.000") |
+| `js/systems/mission-runner.js` | Görev akışı (aşamalar), görev raporu ve içerik dosyası doğrulama |
 | `js/systems/center.js` | Harita modeli: binaların açık/kilitli durumu ve aktif görevin binası (`data/center-map.json`) |
 | `js/render/renderer-2d.js` | Canvas çizici; 3D çizici aynı arayüzü uygulayacak |
 | `js/ui/main-menu.js` | Ana menü ve yeni kariyer formu (`#/`) |
 | `js/ui/dashboard.js` | Görev kontrol merkezi (`#/panel`) |
 | `js/ui/section-preview.js` | Henüz geliştirilmemiş bölümlerin bilgi ekranı (`#/bolum/:id`) |
 | `js/ui/center-screen.js` | Tam ekran merkez haritası ve bina ayrıntı paneli (`#/merkez`) |
+| `js/ui/missions-list.js` | Görev listesi ve yarıda kalan görev kartı (`#/bolum/missions`) |
+| `js/ui/mission-screen.js` | Görev ekranı: brifing, aşamalar, rapor (`#/gorev/:id`) |
+| `js/ui/tasks/task-views.js` | Alıştırma ekranları: sıralama, sayısal, tablodan satır seçme, çoktan seçmeli |
 | `js/ui/profile.js` | Araştırmacı profili: kimlik, istatistik, unvanlar, rozetler, görev geçmişi (`#/profil`) |
 | `js/ui/components/toast.js` | Bildirimler: görev tamamlandı, seviye atlandı, yeni rozet |
 | `js/ui/components/identity.js` | Baş harfler ve araştırmacı kimlik numarası |
@@ -64,6 +69,8 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `#/panel` | Görev kontrol merkezi (kariyer yoksa ana menüye yönlendirir) |
 | `#/merkez` | Tam ekran araştırma merkezi haritası |
 | `#/profil` | Araştırmacı profili |
+| `#/bolum/missions` | Görev listesi |
+| `#/gorev/m01` … | Görev ekranı |
 | `#/bolum/missions` … `#/bolum/exploration` | Bölüm ekranları |
 | `#/sistem` | Geliştirici kontrolleri |
 
@@ -101,3 +108,33 @@ Kayıtta `schemaVersion` alanı bulunur. Yeni bir alan eklendiğinde (ör. Aşam
 - Tüm yollar göreli (`./css/...`, `./data/...`); site alt adreste (`/project-orbit/`) çalışır.
 - `.nojekyll` dosyası, GitHub'ın dosyaları Jekyll ile işlemesini engeller.
 - Ekran adresleri `#` ile yazılır, böylece sayfa yenilemede 404 hatası oluşmaz.
+
+## Yeni görev nasıl eklenir?
+
+Görevler kod yazmadan, JSON dosyalarıyla eklenir.
+
+1. `data/missions/` klasörüne yeni bir içerik dosyası ekle (örnek: `m01.json`).
+2. `data/missions.json` içinde ilgili görevin kaydına `"contentFile": "./data/missions/m02.json"` satırını ekle.
+3. Tarayıcıda `#/sistem` sayfasını aç. "Görev içerik dosyaları" kontrolü, dosyadaki hataları (eksik alan, geçersiz cevap indeksi, puan kaynağı olmayan alıştırma) listeler.
+
+İçerik dosyasının bölümleri:
+
+| Alan | Açıklama |
+|---|---|
+| `speaker` | Görevi anlatan karakter (ad, görev) |
+| `briefing` | Brifing mesajı (paragraflar) ve görev hedefleri |
+| `stages.design` / `simulation` / `diagnostics` / `optimization` | Her aşamanın giriş metni (`intro`) ve alıştırmaları (`tasks`). Olmayan aşama atlanır. |
+| `scoring.weights` | Kriter ağırlıkları (teknik, enerji, maliyet, tasarım, gereksinimler). 0 olan kriter bu görevde değerlendirilmez. |
+| `scoring.sources` | Her kriterin puanını hangi alıştırmaların belirlediği |
+| `debrief` | Görev sonunda direktörün değerlendirmesi |
+
+Alıştırma türleri:
+
+| Tür | Gerekli alanlar | Puanlama |
+|---|---|---|
+| `order` | `items` (doğru sırada), `initialOrder` (karışık başlangıç) | Her yanlış kontrol −20 |
+| `numeric` | `questions[]`: `prompt`, `answer`, `unit`, `tolerance` | İlk denemede tam, ikinci denemede yarım puan |
+| `select-row` | `columns`, `rows`, `faultyIndex` | Her yanlış seçim −35 |
+| `choice` | `options`, `correctIndex` (veya `"graded": false`) | İlk deneme 100, ikinci 50 |
+
+Her alıştırmaya isteğe bağlı olarak `hint` (ipucu, −15 puan) ve `explanation` (çözüldükten sonra gösterilen açıklama) eklenebilir.

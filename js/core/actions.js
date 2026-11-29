@@ -17,6 +17,7 @@ import { getState, update, resetState } from "./game-state.js";
 import { applyXp, rankForLevel } from "./progression.js";
 import { getMissionById, getActiveMission, starsForScore } from "../systems/missions.js";
 import { findNewAchievements } from "../systems/achievements.js";
+import { computeReport } from "../systems/mission-runner.js";
 
 export const PLAYER_NAME_MIN = 2;
 export const PLAYER_NAME_MAX = 24;
@@ -128,4 +129,55 @@ export function completeMission(missionId, score, missions = gameData?.missions.
     bus.emit("player:levelup", { level: state.player.level, levelsGained, rank: rankForLevel(state.player.level) });
   }
   awardAchievements();
+}
+
+// ---------- Görev oynanışı (Aşama 5) ----------
+
+/** Bir görevi başlatır (veya baştan başlatır). */
+export function startMission(missionId, firstStageId) {
+  update((draft) => {
+    draft.missions.inProgress = { missionId, stageId: firstStageId, results: {}, startedAt: new Date().toISOString() };
+  }, "mission:start");
+  bus.emit("mission:started", { missionId });
+}
+
+/** Devam eden görevin bir alıştırma sonucunu kaydeder. */
+export function saveTaskResult(task, result) {
+  update((draft) => {
+    if (!draft.missions.inProgress) return;
+    draft.missions.inProgress.results[task.id] = { ...result, graded: task.graded !== false };
+    // Puansız seçimler oyuncu bilgisine yazılabilir (ör. uzmanlık alanı)
+    if (task.setsPlayer && typeof result.value === "string") draft.player[task.setsPlayer] = result.value;
+  }, "mission:task");
+}
+
+/** Devam eden görevde başka bir aşamaya geçer. */
+export function setMissionStage(stageId) {
+  update((draft) => {
+    if (draft.missions.inProgress) draft.missions.inProgress.stageId = stageId;
+  }, "mission:stage");
+}
+
+/** Devam eden görevi bırakır (ilerleme silinir). */
+export function abandonMission() {
+  update((draft) => {
+    draft.missions.inProgress = null;
+  }, "mission:abandon");
+}
+
+/**
+ * Devam eden görevi bitirir: raporu hesaplar, görevi tamamlar, ödülleri verir.
+ * @returns {object} rapor { criteria, total, stars, missionId, firstTime }
+ */
+export function finishMission(content) {
+  const progress = getState().missions.inProgress;
+  if (!progress || progress.missionId !== content.missionId) throw new Error("Devam eden görev yok.");
+  const report = computeReport(content, progress.results);
+  const firstTime = !getState().missions.completed[content.missionId];
+  update((draft) => {
+    draft.missions.inProgress = null;
+    draft.missions.lastReport = { ...report, missionId: content.missionId, firstTime, finishedAt: new Date().toISOString() };
+  }, "mission:finish");
+  completeMission(content.missionId, report.total);
+  return getState().missions.lastReport;
 }

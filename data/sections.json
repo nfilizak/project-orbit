@@ -7,7 +7,7 @@
       "title": "Görevler",
       "codeName": "Missions",
       "icon": "missions",
-      "description": "Hikâyeli, teknik, test ve ileri mühendislik görevleri.",
+      "description": "Kampanya görevlerini oyna: brifing, tasarım, simülasyon, arıza tespiti ve optimizasyon.",
       "features": ["Hikâyeli kampanya görevleri", "Teknik görevler", "Test görevleri", "İleri mühendislik görevleri"],
       "phase": 5,
       "unlockAfter": null

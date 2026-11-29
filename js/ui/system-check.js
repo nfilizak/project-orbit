@@ -22,13 +22,16 @@ import { isSectionUnlocked } from "../systems/sections.js";
 import { buildCenterModel, getActiveSectionId } from "../systems/center.js";
 import { findNewAchievements, isAchievementEarned, SUPPORTED_CONDITIONS } from "../systems/achievements.js";
 import { computePlayerStats } from "../core/progression.js";
+import { loadMissionContent } from "../core/data-loader.js";
+import { parseNumber, scoreOrder, scoreNumeric, scoreSelectRow, scoreChoice, validateTask } from "../systems/tasks.js";
+import { validateMissionContent, computeReport, getGradedTasks } from "../systems/mission-runner.js";
 import { createDefaultState } from "../core/game-state.js";
 
 /** Yaklaşık eşitlik (ondalıklı sayılar için). */
 const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) <= tolerance;
 
 /** Her kontrol { name, run } biçimindedir. run() { ok, detail } döndürür. */
-function buildChecks(data) {
+function buildChecks(data, contents = []) {
   return [
     {
       name: "Veri dosyaları yüklendi",
@@ -258,6 +261,51 @@ function buildChecks(data) {
       },
     },
     {
+      name: "Türkçe sayı okuma",
+      run: () => {
+        const cases = [["7,67", 7.67], ["400.000", 400000], ["400 000", 400000], ["1.5", 1.5], ["-3,2", -3.2], ["0,35", 0.35]];
+        const bad = cases.filter(([text, expected]) => !near(parseNumber(text), expected));
+        const ok = bad.length === 0 && Number.isNaN(parseNumber("abc")) && Number.isNaN(parseNumber(""));
+        return { ok, detail: ok ? '"7,67", "400.000", "400 000" doğru okunuyor' : `Hatalı: ${bad.map((b) => b[0]).join(", ")}` };
+      },
+    },
+    {
+      name: "Alıştırma puanlama kuralları",
+      run: () => {
+        const ok =
+          scoreOrder(0, false) === 100 && scoreOrder(1, true) === 65 &&
+          scoreNumeric([{ correct: true, attempts: 1 }, { correct: true, attempts: 2 }, { correct: false, attempts: 2 }]) === 50 &&
+          scoreSelectRow(1, false) === 65 && scoreChoice(1, false) === 50 && scoreChoice(2, false) === 0;
+        return { ok, detail: "Yanlış deneme ve ipucu cezaları" };
+      },
+    },
+    {
+      name: "Görev içerik dosyaları",
+      run: () => {
+        if (contents.length === 0) return { ok: false, detail: "Hiç görev içeriği yüklenemedi" };
+        const problems = contents.flatMap(({ mission, content }) => {
+          const list = validateMissionContent(content, validateTask).map((p) => `${mission.id}: ${p}`);
+          if (content.missionId !== mission.id) list.push(`${mission.id}: missionId uyuşmuyor`);
+          return list;
+        });
+        return { ok: problems.length === 0, detail: problems.length ? problems.join("; ") : `${contents.length} oynanabilir görev: ${contents.map((c) => c.mission.id).join(", ")}` };
+      },
+    },
+    {
+      name: "Görev raporu hesabı",
+      run: () => {
+        const entry = contents[0];
+        if (!entry) return { ok: false, detail: "İçerik yok" };
+        const graded = getGradedTasks(entry.content);
+        const perfect = Object.fromEntries(graded.map((t) => [t.id, { score: 100 }]));
+        const half = Object.fromEntries(graded.map((t) => [t.id, { score: 50 }]));
+        const r1 = computeReport(entry.content, perfect);
+        const r2 = computeReport(entry.content, half);
+        const ok = r1.total === 100 && r1.stars === 3 && r2.total === 50 && r2.stars === 1;
+        return { ok, detail: `${entry.mission.id}: hepsi 100 → ${r1.total} (${r1.stars}★), hepsi 50 → ${r2.total} (${r2.stars}★); ${r1.criteria.length} kriter` };
+      },
+    },
+    {
       name: "Puanlama",
 
       run: () => {
@@ -289,12 +337,24 @@ function careerSummary() {
 
 export function createSystemCheckScreen() {
   let unsubscribe = null;
+  let disposed = false;
 
   return {
     title: "Sistem Kontrolü",
 
-    render(container, context) {
-      const results = runChecks(buildChecks(context.data));
+    async render(container, context) {
+      container.innerHTML = `<p class="loading">Kontroller çalışıyor…</p>`;
+      const withContent = context.data.missions.missions.filter((m) => m.contentFile);
+      const contents = [];
+      for (const mission of withContent) {
+        try {
+          contents.push({ mission, content: await loadMissionContent(mission.contentFile) });
+        } catch (error) {
+          console.error(error);
+        }
+      }
+      if (disposed) return;
+      const results = runChecks(buildChecks(context.data, contents));
       const passed = results.filter((r) => r.ok).length;
       const allOk = passed === results.length;
 
@@ -388,6 +448,7 @@ export function createSystemCheckScreen() {
     },
 
     destroy() {
+      disposed = true;
       unsubscribe?.();
     },
   };

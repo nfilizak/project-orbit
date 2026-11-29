@@ -52,6 +52,7 @@ function identityCard(state, editing) {
       <div class="bar"><div class="bar-fill" style="width:${Math.round(progress.ratio * 100)}%"></div></div>
       <dl class="id-meta">
         <div><dt>Kurum</dt><dd>Uluslararası Uzay Araştırma Merkezi</dd></div>
+        <div><dt>Uzmanlık</dt><dd>${player.specialization ? escapeHtml(player.specialization) : '<span class="muted">İlk görevde seçilecek</span>'}</dd></div>
         <div><dt>Katılım</dt><dd>${formatShortDate(state.createdAt)}</dd></div>
       </dl>
     </article>`;

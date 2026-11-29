@@ -34,6 +34,11 @@ async function fetchJSON(path) {
   }
 }
 
+/** Bir görevin içerik dosyasını yükler (ör. ./data/missions/m01.json). */
+export async function loadMissionContent(path) {
+  return fetchJSON(path);
+}
+
 /** Tüm veri dosyalarını paralel olarak yükler. */
 export async function loadGameData() {
   if (window.location.protocol === "file:") {

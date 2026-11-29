@@ -105,7 +105,7 @@ function activeMissionCard(state, data) {
       <ol class="stage-strip" aria-label="Görev aşamaları">${stages}</ol>
       <div class="mission-footer">
         <span class="muted">Ödül: <strong class="mono">+${mission.rewards.xp} XP</strong> · <strong class="mono">+${formatNumber(mission.rewards.credits)} kredi</strong></span>
-        <button class="btn btn-primary" data-action="open-mission">Görev brifingine git ${ICONS.arrowRight}</button>
+        <a class="btn btn-primary" href="#/gorev/${mission.id}">${state.missions.inProgress?.missionId === mission.id ? "Göreve devam et" : "Görev brifingine git"} ${ICONS.arrowRight}</a>
       </div>
     </article>`;
 }
@@ -247,10 +247,6 @@ export function createDashboardScreen() {
     });
   }
 
-  function handleClick(event) {
-    if (event.target.closest('[data-action="open-mission"]')) navigate("/bolum/missions");
-  }
-
   return {
     title: "Kontrol Paneli",
 
@@ -263,7 +259,6 @@ export function createDashboardScreen() {
       root = container;
       appContext = context;
       draw();
-      container.addEventListener("click", handleClick);
       unsubscribe = bus.on("state:changed", draw);
       clockTimer = setInterval(() => {
         const clock = root.querySelector("#utc-clock");
@@ -275,7 +270,6 @@ export function createDashboardScreen() {
       clearInterval(clockTimer);
       detachMap?.();
       unsubscribe?.();
-      root?.removeEventListener("click", handleClick);
     },
   };
 }

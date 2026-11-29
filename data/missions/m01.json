@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "missionId": "m01",
+  "speaker": { "name": "Dr. Defne Aydın", "role": "Merkez Direktörü" },
+  "briefing": {
+    "message": [
+      "Uluslararası Uzay Araştırma Merkezi'ne hoş geldin. Burada her gün uydular tasarlıyor, test ediyor ve uzaya gönderiyoruz.",
+      "İlk günün bir ısınma turu olacak. Araştırmacılarımızın nasıl düşündüğünü ve nasıl ölçtüğünü öğreneceksin. Uzayda küçük bir birim hatası bile koca bir görevi bitirebilir."
+    ],
+    "objectives": [
+      "Mühendislik tasarım sürecinin adımlarını sırala",
+      "Uzay çalışmalarında kullanılan birimleri dönüştür",
+      "Telemetri kaydındaki hatalı ölçümü bul",
+      "Ekip çalışması için doğru kararı ver ve uzmanlık alanını seç"
+    ]
+  },
+  "stages": {
+    "design": {
+      "intro": "Bir CubeSat ekibi yeni bir görev için çalışmaya başlıyor. Önce nasıl çalışacaklarını planlamaları gerekiyor.",
+      "tasks": [
+        {
+          "id": "process-order",
+          "type": "order",
+          "title": "Mühendislik tasarım süreci",
+          "prompt": "Adımları yukarı / aşağı oklarıyla doğru sıraya koy, sonra kontrol et.",
+          "items": [
+            "Problemi tanımla",
+            "Gereksinimleri ve kısıtları belirle",
+            "Çözüm fikirleri üret",
+            "En uygun fikri seç ve tasarla",
+            "Prototip yap ve test et",
+            "Sonuçlara göre iyileştir"
+          ],
+          "initialOrder": [2, 4, 0, 5, 1, 3],
+          "hint": "Bir şeyi çözmeden önce neyi çözdüğünü bilmen gerekir. Test etmek için de önce elinde bir tasarım olmalı.",
+          "explanation": "Tasarım süreci bir döngüdür: testten çıkan sonuçlar yeni iyileştirmelere, bazen de problemin yeniden tanımlanmasına yol açar. Gerçek uzay projeleri bu döngüden defalarca geçer."
+        }
+      ]
+    },
+    "simulation": {
+      "intro": "Birim dönüştürme konsolu açıldı. Uzay çalışmalarında sık kullanılan değerleri doğru birime çevir. Her soru için iki deneme hakkın var.",
+      "tasks": [
+        {
+          "id": "unit-console",
+          "type": "numeric",
+          "title": "Birim dönüştürme konsolu",
+          "questions": [
+            {
+              "id": "q-altitude",
+              "prompt": "Uluslararası Uzay İstasyonu yaklaşık 400 km yükseklikte döner. Bu kaç metredir?",
+              "unit": "m",
+              "answer": 400000,
+              "tolerance": 0,
+              "hint": "1 km = 1000 m",
+              "explanation": "400 × 1000 = 400.000 m"
+            },
+            {
+              "id": "q-velocity",
+              "prompt": "Bu yükseklikte yörünge hızı yaklaşık 7,67 km/s'dir. Bu kaç m/s eder?",
+              "unit": "m/s",
+              "answer": 7670,
+              "tolerance": 0,
+              "hint": "Kilometreyi metreye çevirmek gibi: 1 km/s = 1000 m/s",
+              "explanation": "7,67 × 1000 = 7.670 m/s. Bu, sesin havadaki hızının yaklaşık 22 katı!"
+            },
+            {
+              "id": "q-energy",
+              "prompt": "Uydudaki bir cihaz 2 W güç harcıyor ve 3 saat çalışıyor. Harcadığı enerji kaç watt-saattir (Wh)?",
+              "unit": "Wh",
+              "answer": 6,
+              "tolerance": 0,
+              "hint": "Enerji = Güç × Süre",
+              "explanation": "2 W × 3 h = 6 Wh. Uydunun bataryası bu enerjiyi karşılayacak kapasitede olmalı."
+            },
+            {
+              "id": "q-volume",
+              "prompt": "1U CubeSat, bir kenarı 10 cm olan bir küptür. Hacmi kaç litredir? (1 L = 1000 cm³)",
+              "unit": "L",
+              "answer": 1,
+              "tolerance": 0,
+              "hint": "Küpün hacmi = kenar × kenar × kenar",
+              "explanation": "10 × 10 × 10 = 1000 cm³ = 1 L. Yani bir CubeSat, bir litrelik süt kutusu kadar yer kaplar."
+            },
+            {
+              "id": "q-mass",
+              "prompt": "Bir uydu parçasının kütlesi 0,35 kg. Bu kaç gramdır?",
+              "unit": "g",
+              "answer": 350,
+              "tolerance": 0,
+              "hint": "1 kg = 1000 g",
+              "explanation": "0,35 × 1000 = 350 g"
+            }
+          ]
+        }
+      ]
+    },
+    "diagnostics": {
+      "intro": "Test uydusundan telemetri verisi geldi. Ölçümlerden biri fiziksel olarak mantıksız. Arızayı bul.",
+      "tasks": [
+        {
+          "id": "telemetry-fault",
+          "type": "select-row",
+          "title": "Telemetri kaydı",
+          "prompt": "Hatalı olduğunu düşündüğün satırı seç ve kontrol et.",
+          "columns": ["Zaman", "Ölçüm", "Değer"],
+          "rows": [
+            ["T+00 dk", "Batarya gerilimi", "7,4 V"],
+            ["T+10 dk", "Güneş paneli gücü", "2,0 W"],
+            ["T+20 dk", "İç sıcaklık", "21 °C"],
+            ["T+30 dk", "Batarya gerilimi", "7,3 V"],
+            ["T+40 dk", "İç sıcaklık", "294 °C"],
+            ["T+50 dk", "Güneş paneli gücü", "1,9 W"]
+          ],
+          "faultyIndex": 4,
+          "hint": "Aynı ölçümün diğer satırlarıyla karşılaştır. 10 dakikada bu kadar büyük bir değişim mümkün mü?",
+          "explanation": "294 °C mantıksız: 10 dakika önce iç sıcaklık 21 °C idi. Sensör aslında Kelvin ölçüyor: 294 K ≈ 21 °C. Değer doğru ama birim yanlış yazılmış. 1999'da Mars Climate Orbiter aracı, ekipler arasındaki benzer bir birim karışıklığı (İngiliz ve metrik birimler) yüzünden kaybedildi."
+        }
+      ]
+    },
+    "optimization": {
+      "intro": "Son olarak ekip çalışmasıyla ilgili bir karar vereceksin ve merkezdeki uzmanlık alanını seçeceksin.",
+      "tasks": [
+        {
+          "id": "si-decision",
+          "type": "choice",
+          "title": "Ekip kararı",
+          "prompt": "Ekipteki üç kişi ölçümleri farklı birimlerle kaydediyor: biri inç, biri santimetre, biri metre kullanıyor. En iyi çözüm hangisi?",
+          "options": [
+            "Herkes alıştığı birimi kullanmaya devam etsin",
+            "Tüm ekip SI birimlerinde anlaşsın ve bunu yazılı hâle getirsin",
+            "Sonuçları yuvarlayalım, küçük farklar önemli değil",
+            "Birimleri hiç yazmayalım, sayılar yeterli"
+          ],
+          "correctIndex": 1,
+          "hint": "Telemetri kaydındaki arızanın sebebini hatırla.",
+          "explanation": "Ortak ve yazılı bir birim standardı (SI: metre, kilogram, saniye…) hataları baştan önler. Uluslararası uzay projelerinde tüm belgeler bu yüzden tek bir birim sistemiyle yazılır."
+        },
+        {
+          "id": "specialization",
+          "type": "choice",
+          "graded": false,
+          "setsPlayer": "specialization",
+          "title": "Uzmanlık alanı",
+          "prompt": "Merkezde hangi alanda uzmanlaşmak istersin? Doğru ya da yanlış cevap yok; kimlik kartında görünecek.",
+          "options": [
+            "Elektronik sistemler",
+            "Yapı ve malzeme",
+            "Yazılım ve kontrol",
+            "Enerji sistemleri"
+          ]
+        }
+      ]
+    }
+  },
+  "scoring": {
+    "weights": { "technical": 0.35, "requirements": 0.35, "design": 0.30, "energy": 0, "cost": 0 },
+    "sources": {
+      "technical": ["process-order"],
+      "requirements": ["unit-console"],
+      "design": ["telemetry-fault", "si-decision"]
+    }
+  },
+  "debrief": [
+    "İlk gününü tamamladın. Tasarım sürecini, birimleri ve veriye eleştirel bakmayı öğrendin; bunlar her görevde işine yarayacak.",
+    "Sıradaki görev seni Laboratuvar Kompleksi'ne götürecek: ilk elektronik devreni kuracaksın."
+  ]
+}

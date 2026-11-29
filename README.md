@@ -18,8 +18,8 @@ Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay m
 | 2 | Ana menü ve kontrol paneli | Tamamlandı |
 | 3 | Araştırma merkezi navigasyonu | Tamamlandı |
 | 4 | Oyuncu profili ve ilerleme | Tamamlandı |
-| 5 | Görev sistemi | Sırada |
-| 6 | Elektronik laboratuvarı | — |
+| 5 | Görev sistemi (ilk görev oynanabilir) | Tamamlandı |
+| 6 | Elektronik laboratuvarı | Sırada |
 | 7 | Uzay aracı tasarım ekranı | — |
 | 8 | Fizik ve mühendislik simülasyonları | — |
 | 9 | Hangar ve serbest mod (Sandbox) | — |
