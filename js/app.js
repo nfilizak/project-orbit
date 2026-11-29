@@ -17,8 +17,10 @@ import { createMainMenuScreen } from "./ui/main-menu.js";
 import { createDashboardScreen } from "./ui/dashboard.js";
 import { createSectionPreviewScreen } from "./ui/section-preview.js";
 import { createSystemCheckScreen } from "./ui/system-check.js";
+import { createCenterScreen } from "./ui/center-screen.js";
+import { initCenterNav } from "./ui/center-nav.js";
 
-export const APP_VERSION = "0.2.0"; // Aşama 2
+export const APP_VERSION = "0.3.0"; // Aşama 3
 
 async function boot() {
   const root = document.getElementById("app");
@@ -29,10 +31,13 @@ async function boot() {
 
     registerRoute("/", createMainMenuScreen);
     registerRoute("/panel", createDashboardScreen);
+    registerRoute("/merkez", createCenterScreen);
     registerRoute("/bolum/:id", createSectionPreviewScreen);
     registerRoute("/sistem", createSystemCheckScreen);
 
-    startRouter(root, { data, version: APP_VERSION }, "/");
+    const context = { data, version: APP_VERSION };
+    startRouter(root, context, "/");
+    initCenterNav(document.getElementById("center-nav"), context);
 
     // Hata ayıklama için: tarayıcı konsolunda ORBIT yazarak verilere bakılabilir.
     window.ORBIT = { data, version: APP_VERSION };

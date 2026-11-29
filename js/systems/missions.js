@@ -12,7 +12,7 @@
 /** Her görevin geçtiği aşamalar (sıra önemli). */
 export const MISSION_STAGES = Object.freeze([
   { id: "briefing",     title: "Görev Brifingi" },
-  { id: "engineering",  title: "Mühendislik" },
+  { id: "design",       title: "Tasarım" },
   { id: "simulation",   title: "Simülasyon" },
   { id: "diagnostics",  title: "Arıza Tespiti" },
   { id: "optimization", title: "Optimizasyon" },

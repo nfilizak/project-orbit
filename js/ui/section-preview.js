@@ -54,7 +54,7 @@ export function createSectionPreviewScreen({ id }) {
             <div class="preview-head">
               <div class="tile-icon tile-icon-large">${ICONS[section.icon] ?? ""}</div>
               <div>
-                <p class="eyebrow">${section.codeName}</p>
+                <p class="eyebrow" lang="en">${section.codeName}</p>
                 <h1>${section.title}</h1>
                 <p>${section.description}</p>
               </div>

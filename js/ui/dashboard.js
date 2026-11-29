@@ -7,7 +7,7 @@
  *  - Altı ana bölüm: kilitli / açık durumlarıyla
  *  - Kampanya zaman çizelgesi: 10 görevin durumu
  *  - Merkez durumu: teknoloji, hangar, mod bilgileri
- *  - Araştırma merkezi haritası için yer (Aşama 3)
+ *  - Araştırma merkezi haritası: binalara tıklayarak bölümlere gidilir
  *
  * Bu ekran hiçbir hesap yapmaz; değerleri core/ ve systems/
  * modüllerinden alır. Durum değişince (state:changed) kendini yeniden çizer.
@@ -26,6 +26,8 @@ import {
   MISSION_STAGES,
 } from "../systems/missions.js";
 import { isSectionUnlocked } from "../systems/sections.js";
+import { buildCenterModel } from "../systems/center.js";
+import { renderCenterMap, attachMapInteractions } from "./components/center-map.js";
 import { navigate } from "../navigation.js";
 import { escapeHtml, formatNumber, formatPercent, formatStoryDate, formatUtcTime } from "./components/dom.js";
 import { ICONS } from "./components/icons.js";
@@ -56,7 +58,7 @@ function initials(name) {
 }
 
 /** Kariyere özel, değişmeyen kimlik numarası (ad + başlangıç zamanından türetilir). */
-function engineerId(state) {
+function researcherId(state) {
   let hash = 0;
   for (const char of `${state.player.name}|${state.createdAt}`) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
   return `ORB-42-${String(hash % 10000).padStart(4, "0")}`;
@@ -67,7 +69,7 @@ function playerCard(state, data) {
   const progress = levelProgress(player.level, player.xp);
   return `
     <article class="panel player-card">
-      <div class="panel-title"><span>Mühendis kimliği</span><span class="mono">${engineerId(state)}</span></div>
+      <div class="panel-title"><span>Araştırmacı kimliği</span><span class="mono">${researcherId(state)}</span></div>
       <div class="player-head">
         <div class="avatar" aria-hidden="true">${escapeHtml(initials(player.name))}</div>
         <div>
@@ -110,7 +112,7 @@ function activeMissionCard(state, data) {
         <span>Aktif görev · ${pad2(mission.order)} / ${pad2(missions.length)}</span>
         <span class="status status-ok">${MISSION_TYPE_LABELS[mission.type] ?? mission.type}</span>
       </div>
-      <p class="eyebrow">${escapeHtml(mission.codeName)}</p>
+      <p class="eyebrow" lang="en">${escapeHtml(mission.codeName)}</p>
       <h2 class="mission-title">${escapeHtml(mission.title)}</h2>
       <p>${escapeHtml(mission.summary)}</p>
       <ul class="chip-list" aria-label="Bilim konuları">${topics}</ul>
@@ -138,7 +140,7 @@ function sectionTiles(state, data) {
           <div class="tile-icon">${ICONS[section.icon] ?? ""}</div>
           <div class="tile-body">
             <h3>${section.title}</h3>
-            <p class="tile-code">${section.codeName}</p>
+            <p class="tile-code" lang="en">${section.codeName}</p>
             <p class="tile-desc">${section.description}</p>
           </div>
           ${footer}
@@ -161,7 +163,7 @@ function campaignTimeline(state, data) {
       return `
         <li class="timeline-item is-${status}">
           <span class="timeline-marker">${marker}</span>
-          <span class="timeline-title">${escapeHtml(mission.title)} <span class="muted">· ${escapeHtml(mission.codeName)}</span></span>
+          <span class="timeline-title">${escapeHtml(mission.title)} <span class="muted" lang="en">· ${escapeHtml(mission.codeName)}</span></span>
           ${stars || `<span class="timeline-status">${STATUS_LABELS[status]}</span>`}
         </li>`;
     })
@@ -188,12 +190,29 @@ function centerStatus(state, data) {
         <div><dt>Açık teknolojiler</dt><dd class="mono">${state.research.unlocked.length} / ${data.technologies.technologies.length}</dd></div>
         <div><dt>Parça kataloğu</dt><dd class="mono">${data.components.components.length} parça</dd></div>
       </dl>
-    </article>
-    <article class="panel map-placeholder">
-      <div class="panel-title"><span>Araştırma merkezi haritası</span><span class="tile-phase">Aşama 3</span></div>
-      <div class="map-grid" aria-hidden="true"></div>
-      <p class="muted">Etkileşimli merkez haritası bir sonraki aşamada burada olacak.</p>
     </article>`;
+}
+
+const MAP_HINT = "Bir binanın üzerine gel ya da Tab tuşuyla seç. Açık binalara tıklayınca o bölüme gidersin.";
+
+function mapPanel(model) {
+  return `
+    <article class="panel map-panel">
+      <div class="panel-title">
+        <span>Araştırma merkezi</span>
+        <a class="panel-link" href="#/merkez">Tam harita ${ICONS.arrowRight}</a>
+      </div>
+      <div class="center-map" id="dash-map">${renderCenterMap(model)}</div>
+      <p class="map-info" id="map-info" aria-live="polite">${MAP_HINT}</p>
+    </article>`;
+}
+
+function buildingInfo(building) {
+  const section = building.section;
+  if (!building.unlocked) {
+    return `<strong>${escapeHtml(building.name)}</strong> · ${section.title} · <span class="info-locked">Kilitli: "${escapeHtml(building.requirementTitle ?? "")}" görevinden sonra açılır</span>`;
+  }
+  return `<strong>${escapeHtml(building.name)}</strong> · ${section.title} · ${section.description}`;
 }
 
 export function createDashboardScreen() {
@@ -201,10 +220,12 @@ export function createDashboardScreen() {
   let clockTimer = null;
   let unsubscribe = null;
   let appContext = null;
+  let detachMap = null;
 
   function draw() {
     const state = getState();
     const data = appContext.data;
+    const model = buildCenterModel(data, state);
     root.innerHTML = `
       <section class="dashboard">
         <header class="dashboard-header">
@@ -218,6 +239,7 @@ export function createDashboardScreen() {
           ${playerCard(state, data)}
           ${activeMissionCard(state, data)}
         </div>
+        ${mapPanel(model)}
         <h2 class="section-heading">Merkez bölümleri</h2>
         <div class="tile-grid">${sectionTiles(state, data)}</div>
         <div class="dash-grid dash-bottom">
@@ -225,6 +247,18 @@ export function createDashboardScreen() {
           <div>${centerStatus(state, data)}</div>
         </div>
       </section>`;
+
+    detachMap?.();
+    const info = root.querySelector("#map-info");
+    detachMap = attachMapInteractions(root.querySelector("#dash-map"), model, {
+      onHover: (building) => {
+        info.innerHTML = building ? buildingInfo(building) : MAP_HINT;
+      },
+      onActivate: (building) => {
+        if (building.unlocked) navigate(`/bolum/${building.sectionId}`);
+        else info.innerHTML = buildingInfo(building);
+      },
+    });
   }
 
   function handleClick(event) {
@@ -253,6 +287,7 @@ export function createDashboardScreen() {
 
     destroy() {
       clearInterval(clockTimer);
+      detachMap?.();
       unsubscribe?.();
       root?.removeEventListener("click", handleClick);
     },

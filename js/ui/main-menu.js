@@ -42,8 +42,8 @@ function newCareerView() {
   return `
     <form class="menu-form" novalidate>
       <h2>Kabul formu</h2>
-      <p class="muted">Uluslararası Uzay Araştırma Merkezi seni genç mühendis programına kabul etti. Kimlik kartın için adını yaz.</p>
-      <label for="player-name">Mühendis adı</label>
+      <p class="muted">Uluslararası Uzay Araştırma Merkezi seni genç araştırmacı programına kabul etti. Kimlik kartın için adını yaz.</p>
+      <label for="player-name">Araştırmacı adı</label>
       <input id="player-name" name="playerName" type="text" autocomplete="off" maxlength="${PLAYER_NAME_MAX}" placeholder="Ör. Ayşe Yılmaz" required>
       <p class="form-error" id="name-error" role="alert"></p>
       ${career ? `<p class="form-warning">Dikkat: Yeni kariyer başlatırsan mevcut ilerlemen silinir.</p>` : ""}
@@ -105,7 +105,7 @@ export function createMainMenuScreen() {
               <p class="eyebrow">Uzay Mühendisliği ve Keşif Simülatörü</p>
               <h1 class="menu-title">PROJECT ORBIT</h1>
               <p class="menu-slogan">Tasarla. Mühendislik yap. Keşfet.</p>
-              <p class="menu-story">Yıl 2042. Uluslararası Uzay Araştırma Merkezi'ne genç bir mühendis olarak kabul edildin.
+              <p class="menu-story">Yıl 2042. Uluslararası Uzay Araştırma Merkezi'ne genç bir araştırmacı olarak kabul edildin.
               Devreler kuracak, uzay aracı tasarlayacak, simülasyonlar çalıştıracak ve ilk görevine hazırlanacaksın.</p>
             </div>
           </div>

@@ -19,6 +19,8 @@ import { indexCatalog, computeDesignSummary } from "../systems/engineering.js";
 import { createSimulation } from "../systems/simulation.js";
 import { computeMissionScore, isMissionUnlocked, getActiveMission, MISSION_STAGES } from "../systems/missions.js";
 import { isSectionUnlocked } from "../systems/sections.js";
+import { buildCenterModel, getActiveSectionId } from "../systems/center.js";
+import { createDefaultState } from "../core/game-state.js";
 
 /** Yaklaşık eşitlik (ondalıklı sayılar için). */
 const near = (a, b, tolerance = 1e-6) => Math.abs(a - b) <= tolerance;
@@ -181,6 +183,42 @@ function buildChecks(data) {
       run: () => {
         const ok = validatePlayerName("A") !== null && validatePlayerName("Ayşe") === null && validatePlayerName("x".repeat(30)) !== null;
         return { ok, detail: "Çok kısa / geçerli / çok uzun ad" };
+      },
+    },
+    {
+      name: "Harita verisi tutarlı",
+      run: () => {
+        const { buildings, viewBox, labToSection } = data.centerMap;
+        const sectionIds = data.sections.sections.map((s) => s.id);
+        const problems = [];
+        for (const id of sectionIds) {
+          const count = buildings.filter((b) => b.sectionId === id).length;
+          if (count !== 1) problems.push(`${id}: ${count} bina`);
+        }
+        for (const b of buildings) {
+          if (b.x < 0 || b.y < 0 || b.x + b.w > viewBox.width || b.y + b.h + 40 > viewBox.height) problems.push(`${b.id} harita dışında`);
+        }
+        for (const target of Object.values(labToSection)) {
+          if (!sectionIds.includes(target)) problems.push(`bilinmeyen bölüm: ${target}`);
+        }
+        for (const m of data.missions.missions) {
+          if (m.lab && !labToSection[m.lab]) problems.push(`${m.id} laboratuvarı haritada yok: ${m.lab}`);
+        }
+        return { ok: problems.length === 0, detail: problems.length ? problems.join(", ") : `${buildings.length} bina, her bölüm için bir bina` };
+      },
+    },
+    {
+      name: "Aktif görev binası",
+      run: () => {
+        const missions = data.missions.missions;
+        const map = data.centerMap.labToSection;
+        const first = getActiveSectionId(missions.find((m) => m.id === "m01"), map);
+        const second = getActiveSectionId(missions.find((m) => m.id === "m02"), map);
+        const model = buildCenterModel(data, createDefaultState());
+        const activeCount = model.buildings.filter((b) => b.isActive).length;
+        const openCount = model.buildings.filter((b) => b.unlocked).length;
+        const ok = first === "missions" && second === "laboratories" && activeCount === 1 && openCount === 1;
+        return { ok, detail: `m01 → ${first}, m02 → ${second}; yeni oyunda ${openCount} bina açık` };
       },
     },
     {

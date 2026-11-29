@@ -22,6 +22,10 @@ export const ICONS = {
   hangar: svg('<path d="M3 20V11a9 9 0 0 1 18 0v9"/><path d="M3 20h18"/><path d="M8 20v-6h8v6"/>'),
   // Keşif: gezegen ve halka
   exploration: svg('<circle cx="12" cy="12" r="5"/><path d="M3.5 15.5c-1.4 2.4 2.6 3 8.5.5s9.9-6.1 8.5-8.5c-.6-1-2.2-1.2-4.3-.8"/>'),
+  // Kontrol paneli: göstergeler
+  dashboard: svg('<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/>'),
+  // Harita: katlanmış harita
+  map: svg('<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>'),
   lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
   check: svg('<path d="m5 12 4.5 4.5L19 7"/>'),
   arrowRight: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),

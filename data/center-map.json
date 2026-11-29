@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "note": "Araştırma merkezi haritası. Koordinatlar SVG viewBox (1000 x 560) birimindedir. Her bina bir bölüme (sections.json) bağlıdır. labToSection: görevlerin 'lab' alanını haritadaki binaya eşler (aktif görev işareti için).",
+  "viewBox": { "width": 1000, "height": 560 },
+  "buildings": [
+    {
+      "id": "b-mission-control",
+      "sectionId": "missions",
+      "name": "Görev Kontrol Merkezi",
+      "shape": "hub",
+      "x": 410, "y": 205, "w": 180, "h": 120
+    },
+    {
+      "id": "b-laboratories",
+      "sectionId": "laboratories",
+      "name": "Laboratuvar Kompleksi",
+      "shape": "labs",
+      "x": 90, "y": 70, "w": 220, "h": 120
+    },
+    {
+      "id": "b-engineering",
+      "sectionId": "engineering",
+      "name": "Tasarım ve Mühendislik Binası",
+      "shape": "office",
+      "x": 690, "y": 70, "w": 220, "h": 120
+    },
+    {
+      "id": "b-research",
+      "sectionId": "research",
+      "name": "Araştırma ve Geliştirme Merkezi",
+      "shape": "office",
+      "x": 90, "y": 360, "w": 200, "h": 115
+    },
+    {
+      "id": "b-hangar",
+      "sectionId": "hangar",
+      "name": "Montaj Hangarı",
+      "shape": "hangar",
+      "x": 690, "y": 345, "w": 220, "h": 130
+    },
+    {
+      "id": "b-exploration",
+      "sectionId": "exploration",
+      "name": "Derin Uzay Gözlemevi",
+      "shape": "dome",
+      "x": 430, "y": 380, "w": 140, "h": 110
+    }
+  ],
+  "decorations": [
+    { "type": "launchpad", "x": 945, "y": 265, "label": "Fırlatma rampası" },
+    { "type": "antenna", "x": 370, "y": 70, "label": "Haberleşme anteni" }
+  ],
+  "labToSection": {
+    "electronics": "laboratories",
+    "sensors": "laboratories",
+    "software": "laboratories",
+    "physics": "laboratories",
+    "materials": "laboratories",
+    "engineering": "engineering"
+  }
+}

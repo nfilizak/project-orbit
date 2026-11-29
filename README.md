@@ -2,7 +2,7 @@
 
 **Uzay Mühendisliği ve Keşif Simülatörü** · *Tasarla. Mühendislik yap. Keşfet.*
 
-Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay mühendisliği simülasyon oyunu. Oyuncu, 2042 yılında uluslararası bir uzay araştırma merkezine kabul edilen genç bir mühendistir. Devre kurar, uzay aracı tasarlar, simülasyon çalıştırır ve görevleri tamamlar.
+Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay mühendisliği simülasyon oyunu. Oyuncu, 2042 yılında uluslararası bir uzay araştırma merkezine kabul edilen genç bir araştırmacıdır. Devre kurar, uzay aracı tasarlar, simülasyon çalıştırır ve görevleri tamamlar.
 
 > Oyundaki fizik ve mühendislik değerleri lise seviyesinde sadeleştirilmiş **eğitim modelleridir**; gerçek mühendislik hesaplarının yerine geçmez.
 
@@ -16,8 +16,8 @@ Lise öğrencileri (9–12. sınıflar) için tarayıcıda çalışan bir uzay m
 |---|---|---|
 | 1 | Mimari ve proje klasörleri | Tamamlandı |
 | 2 | Ana menü ve kontrol paneli | Tamamlandı |
-| 3 | Araştırma merkezi navigasyonu | Sırada |
-| 4 | Oyuncu profili ve ilerleme | — |
+| 3 | Araştırma merkezi navigasyonu | Tamamlandı |
+| 4 | Oyuncu profili ve ilerleme | Sırada |
 | 5 | Görev sistemi | — |
 | 6 | Elektronik laboratuvarı | — |
 | 7 | Uzay aracı tasarım ekranı | — |

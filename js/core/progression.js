@@ -7,11 +7,11 @@
 
 /** Seviyelere karşılık gelen unvanlar. */
 export const RANKS = [
-  { minLevel: 1,  title: "Stajyer Mühendis" },
-  { minLevel: 3,  title: "Mühendis Adayı" },
-  { minLevel: 5,  title: "Mühendis" },
-  { minLevel: 8,  title: "Kıdemli Mühendis" },
-  { minLevel: 12, title: "Baş Mühendis" },
+  { minLevel: 1,  title: "Stajyer Araştırmacı" },
+  { minLevel: 3,  title: "Araştırmacı Adayı" },
+  { minLevel: 5,  title: "Araştırmacı" },
+  { minLevel: 8,  title: "Kıdemli Araştırmacı" },
+  { minLevel: 12, title: "Baş Araştırmacı" },
 ];
 
 /** Bir sonraki seviyeye geçmek için gereken XP (seviye büyüdükçe artar). */

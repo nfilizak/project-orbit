@@ -4,9 +4,9 @@
     {
       "id": "m01",
       "order": 1,
-      "codeName": "Welcome, Engineer",
-      "title": "Hoş Geldin, Mühendis",
-      "summary": "Araştırma merkezini tanı, kontrol panelini kullanmayı öğren ve ilk mühendislik kimliğini oluştur.",
+      "codeName": "Welcome, Researcher",
+      "title": "Hoş Geldin, Araştırmacı",
+      "summary": "Araştırma merkezini tanı, kontrol panelini kullanmayı öğren ve araştırmacı kimliğini oluştur.",
       "type": "hikaye",
       "lab": null,
       "scienceTopics": ["Mühendislik tasarım süreci", "Birimler ve ölçme"],

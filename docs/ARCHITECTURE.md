@@ -41,10 +41,14 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 | `js/systems/simulation.js` | Sabit zaman adımlı simülasyon çalıştırıcısı |
 | `js/systems/missions.js` | Görev aşamaları, kilit durumu, aktif görev seçimi, 5 kriterli puanlama |
 | `js/systems/sections.js` | Altı ana bölümün kilit mantığı (`data/sections.json`) |
+| `js/systems/center.js` | Harita modeli: binaların açık/kilitli durumu ve aktif görevin binası (`data/center-map.json`) |
 | `js/render/renderer-2d.js` | Canvas çizici; 3D çizici aynı arayüzü uygulayacak |
 | `js/ui/main-menu.js` | Ana menü ve yeni kariyer formu (`#/`) |
 | `js/ui/dashboard.js` | Görev kontrol merkezi (`#/panel`) |
 | `js/ui/section-preview.js` | Henüz geliştirilmemiş bölümlerin bilgi ekranı (`#/bolum/:id`) |
+| `js/ui/center-screen.js` | Tam ekran merkez haritası ve bina ayrıntı paneli (`#/merkez`) |
+| `js/ui/center-nav.js` | Oyun içi ekranlarda sürekli görünen bölüm gezinme çubuğu |
+| `js/ui/components/center-map.js` | SVG kampüs haritası çizimi; fare ve klavye (Tab + Enter) etkileşimi |
 | `js/ui/components/` | Ortak yardımcılar (`dom.js`) ve SVG ikonlar (`icons.js`) |
 | `js/ui/system-check.js` | Geliştirici kontrol ve test ekranı (`#/sistem`) |
 
@@ -54,6 +58,7 @@ data/ (JSON)  →  core/ + systems/ (saf mantık)  →  event bus  →  ui/ + re
 |---|---|
 | `#/` | Ana menü |
 | `#/panel` | Görev kontrol merkezi (kariyer yoksa ana menüye yönlendirir) |
+| `#/merkez` | Tam ekran araştırma merkezi haritası |
 | `#/bolum/missions` … `#/bolum/exploration` | Bölüm ekranları |
 | `#/sistem` | Geliştirici kontrolleri |
 
@@ -84,6 +89,7 @@ Kayıtta `schemaVersion` alanı bulunur. Format değiştiğinde `game-state.js` 
 - Tasarımdaki her parçanın konumu `{ x, y, z }` olarak saklanır; 2D ekran `z`'yi kullanmaz.
 - Çizici yalnızca düz veri biçiminde bir **sahne tanımı** alır. `renderer-3d.js` aynı `mount / render / destroy` fonksiyonlarını Three.js ile uygulayacak.
 - Simülasyon sayı üretir, çizmez.
+- Merkez haritası da aynı yaklaşımı kullanır: `buildCenterModel()` bina konumlarını ve durumlarını düz veri olarak verir; SVG çizimi ayrı bir bileşendedir. 3D kampüs aynı modelden çizilebilir.
 
 ## GitHub Pages notları
 
